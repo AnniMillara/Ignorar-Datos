@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "fecha_base": "2026-12-17",
+  "nota": "Datos 100 % ficticios. Al cargarse, todas las fechas se desplazan para que la fecha_base coincida con el día de hoy; así siempre hay contratos vigentes, por vencer y vencidos. Los RUT tienen dígito verificador válido pero fueron generados al azar.",
+  "parametros": {
+    "uf": 39500,
+    "utm": 69000,
+    "imm": 539000,
+    "tope_gratificacion_imm": 4.75,
+    "comisiones_afp": {
+      "Capital": 1.44,
+      "Cuprum": 1.44,
+      "Habitat": 1.27,
+      "Modelo": 0.58,
+      "PlanVital": 1.16,
+      "Provida": 1.45,
+      "Uno": 0.46
+    }
+  }
+}

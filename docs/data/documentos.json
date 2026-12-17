@@ -1,0 +1,1352 @@
+[
+  {
+    "id": "DOC-0001",
+    "trabajador_id": "TRB-0001",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2021-04-04",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0002",
+    "trabajador_id": "TRB-0001",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2021-04-04",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0003",
+    "trabajador_id": "TRB-0001",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2021-04-04",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0004",
+    "trabajador_id": "TRB-0002",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2021-02-08",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0005",
+    "trabajador_id": "TRB-0002",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2021-02-08",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0006",
+    "trabajador_id": "TRB-0002",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2021-02-08",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0007",
+    "trabajador_id": "TRB-0003",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2020-06-26",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0008",
+    "trabajador_id": "TRB-0003",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2020-06-26",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0009",
+    "trabajador_id": "TRB-0003",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2020-06-26",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0010",
+    "trabajador_id": "TRB-0004",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2025-01-04",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0011",
+    "trabajador_id": "TRB-0004",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2025-01-04",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0012",
+    "trabajador_id": "TRB-0004",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2025-01-04",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0013",
+    "trabajador_id": "TRB-0005",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2025-11-09",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0014",
+    "trabajador_id": "TRB-0005",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2025-11-09",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0015",
+    "trabajador_id": "TRB-0005",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2025-11-09",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0016",
+    "trabajador_id": "TRB-0006",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2025-02-20",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0017",
+    "trabajador_id": "TRB-0006",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2025-02-20",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0018",
+    "trabajador_id": "TRB-0006",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2025-02-20",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0019",
+    "trabajador_id": "TRB-0007",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2025-05-13",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0020",
+    "trabajador_id": "TRB-0007",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2025-05-13",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0021",
+    "trabajador_id": "TRB-0007",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2025-05-13",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0022",
+    "trabajador_id": "TRB-0008",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2025-12-26",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0023",
+    "trabajador_id": "TRB-0008",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2025-12-26",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0024",
+    "trabajador_id": "TRB-0008",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2025-12-26",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0025",
+    "trabajador_id": "TRB-0009",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-05-06",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0026",
+    "trabajador_id": "TRB-0009",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-05-06",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0027",
+    "trabajador_id": "TRB-0009",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-05-06",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0028",
+    "trabajador_id": "TRB-0010",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2023-04-29",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0029",
+    "trabajador_id": "TRB-0010",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2023-04-29",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0030",
+    "trabajador_id": "TRB-0010",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2023-04-29",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0031",
+    "trabajador_id": "TRB-0011",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2024-10-07",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0032",
+    "trabajador_id": "TRB-0011",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2024-10-07",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0033",
+    "trabajador_id": "TRB-0011",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2024-10-07",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0034",
+    "trabajador_id": "TRB-0012",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-01-17",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0035",
+    "trabajador_id": "TRB-0012",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-01-17",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0036",
+    "trabajador_id": "TRB-0012",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-01-17",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0037",
+    "trabajador_id": "TRB-0013",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2024-10-25",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0038",
+    "trabajador_id": "TRB-0013",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2024-10-25",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0039",
+    "trabajador_id": "TRB-0013",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2024-10-25",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0040",
+    "trabajador_id": "TRB-0014",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2022-03-16",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0041",
+    "trabajador_id": "TRB-0014",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2022-03-16",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0042",
+    "trabajador_id": "TRB-0014",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2022-03-16",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0043",
+    "trabajador_id": "TRB-0015",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-05-21",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0044",
+    "trabajador_id": "TRB-0015",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-05-21",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0045",
+    "trabajador_id": "TRB-0015",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-05-21",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0046",
+    "trabajador_id": "TRB-0016",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2022-11-16",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0047",
+    "trabajador_id": "TRB-0016",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2022-11-16",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0048",
+    "trabajador_id": "TRB-0016",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2022-11-16",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0049",
+    "trabajador_id": "TRB-0017",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2023-08-20",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0050",
+    "trabajador_id": "TRB-0017",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2023-08-20",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0051",
+    "trabajador_id": "TRB-0017",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2023-08-20",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0052",
+    "trabajador_id": "TRB-0018",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2021-08-11",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0053",
+    "trabajador_id": "TRB-0018",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2021-08-11",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0054",
+    "trabajador_id": "TRB-0018",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2021-08-11",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0055",
+    "trabajador_id": "TRB-0019",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-11-21",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0056",
+    "trabajador_id": "TRB-0019",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-11-21",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0057",
+    "trabajador_id": "TRB-0019",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-11-21",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0058",
+    "trabajador_id": "TRB-0020",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2022-02-26",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0059",
+    "trabajador_id": "TRB-0020",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2022-02-26",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0060",
+    "trabajador_id": "TRB-0020",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2022-02-26",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0061",
+    "trabajador_id": "TRB-0021",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2025-04-20",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0062",
+    "trabajador_id": "TRB-0021",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2025-04-20",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0063",
+    "trabajador_id": "TRB-0021",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2025-04-20",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0064",
+    "trabajador_id": "TRB-0022",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2024-12-03",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0065",
+    "trabajador_id": "TRB-0022",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2024-12-03",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0066",
+    "trabajador_id": "TRB-0022",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2024-12-03",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0067",
+    "trabajador_id": "TRB-0023",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-10-27",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0068",
+    "trabajador_id": "TRB-0023",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-10-27",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0069",
+    "trabajador_id": "TRB-0023",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-10-27",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0070",
+    "trabajador_id": "TRB-0024",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-08-25",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0071",
+    "trabajador_id": "TRB-0024",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-08-25",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0072",
+    "trabajador_id": "TRB-0024",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-08-25",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0073",
+    "trabajador_id": "TRB-0025",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-12-25",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0074",
+    "trabajador_id": "TRB-0025",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-12-25",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0075",
+    "trabajador_id": "TRB-0025",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-12-25",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0076",
+    "trabajador_id": "TRB-0026",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-06-25",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0077",
+    "trabajador_id": "TRB-0026",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-06-25",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0078",
+    "trabajador_id": "TRB-0026",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-06-25",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0079",
+    "trabajador_id": "TRB-0027",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-09-16",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0080",
+    "trabajador_id": "TRB-0027",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-09-16",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0081",
+    "trabajador_id": "TRB-0027",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-09-16",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0082",
+    "trabajador_id": "TRB-0028",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2021-08-30",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0083",
+    "trabajador_id": "TRB-0028",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2021-08-30",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0084",
+    "trabajador_id": "TRB-0028",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2021-08-30",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0085",
+    "trabajador_id": "TRB-0029",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2020-02-21",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0086",
+    "trabajador_id": "TRB-0029",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2020-02-21",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0087",
+    "trabajador_id": "TRB-0029",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2020-02-21",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0088",
+    "trabajador_id": "TRB-0030",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2020-10-06",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0089",
+    "trabajador_id": "TRB-0030",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2020-10-06",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0090",
+    "trabajador_id": "TRB-0030",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2020-10-06",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0091",
+    "trabajador_id": "TRB-0031",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2023-06-16",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0092",
+    "trabajador_id": "TRB-0031",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2023-06-16",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0093",
+    "trabajador_id": "TRB-0031",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2023-06-16",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0094",
+    "trabajador_id": "TRB-0032",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-01-12",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0095",
+    "trabajador_id": "TRB-0032",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-01-12",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0096",
+    "trabajador_id": "TRB-0032",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-01-12",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0097",
+    "trabajador_id": "TRB-0033",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2022-02-15",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0098",
+    "trabajador_id": "TRB-0033",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2022-02-15",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0099",
+    "trabajador_id": "TRB-0033",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2022-02-15",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0100",
+    "trabajador_id": "TRB-0034",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2025-03-30",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0101",
+    "trabajador_id": "TRB-0034",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2025-03-30",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0102",
+    "trabajador_id": "TRB-0034",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2025-03-30",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0103",
+    "trabajador_id": "TRB-0035",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2025-12-14",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0104",
+    "trabajador_id": "TRB-0035",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2025-12-14",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0105",
+    "trabajador_id": "TRB-0035",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2025-12-14",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0106",
+    "trabajador_id": "TRB-0036",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-01-15",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0107",
+    "trabajador_id": "TRB-0036",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-01-15",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0108",
+    "trabajador_id": "TRB-0036",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-01-15",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0109",
+    "trabajador_id": "TRB-0037",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-04-13",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0110",
+    "trabajador_id": "TRB-0037",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-04-13",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0111",
+    "trabajador_id": "TRB-0037",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-04-13",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0112",
+    "trabajador_id": "TRB-0038",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-12-21",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0113",
+    "trabajador_id": "TRB-0038",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-12-21",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0114",
+    "trabajador_id": "TRB-0038",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-12-21",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0115",
+    "trabajador_id": "TRB-0039",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2021-12-27",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0116",
+    "trabajador_id": "TRB-0039",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2021-12-27",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0117",
+    "trabajador_id": "TRB-0039",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2021-12-27",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0118",
+    "trabajador_id": "TRB-0040",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2023-01-30",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0119",
+    "trabajador_id": "TRB-0040",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2023-01-30",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0120",
+    "trabajador_id": "TRB-0040",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2023-01-30",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0121",
+    "trabajador_id": "TRB-0041",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2023-08-11",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0122",
+    "trabajador_id": "TRB-0041",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2023-08-11",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0123",
+    "trabajador_id": "TRB-0041",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2023-08-11",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0124",
+    "trabajador_id": "TRB-0042",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-06-04",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0125",
+    "trabajador_id": "TRB-0042",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-06-04",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0126",
+    "trabajador_id": "TRB-0042",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-06-04",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0127",
+    "trabajador_id": "TRB-0043",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2025-07-30",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0128",
+    "trabajador_id": "TRB-0043",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2025-07-30",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0129",
+    "trabajador_id": "TRB-0043",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2025-07-30",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0130",
+    "trabajador_id": "TRB-0044",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2024-11-04",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0131",
+    "trabajador_id": "TRB-0044",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2024-11-04",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0132",
+    "trabajador_id": "TRB-0044",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2024-11-04",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0133",
+    "trabajador_id": "TRB-0045",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2023-08-26",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0134",
+    "trabajador_id": "TRB-0045",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2023-08-26",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0135",
+    "trabajador_id": "TRB-0045",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2023-08-26",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0136",
+    "trabajador_id": "TRB-0046",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-07-14",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0137",
+    "trabajador_id": "TRB-0046",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-07-14",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0138",
+    "trabajador_id": "TRB-0046",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-07-14",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0139",
+    "trabajador_id": "TRB-0047",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2024-07-08",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0140",
+    "trabajador_id": "TRB-0047",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2024-07-08",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0141",
+    "trabajador_id": "TRB-0047",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2024-07-08",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0142",
+    "trabajador_id": "TRB-0048",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-03-18",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0143",
+    "trabajador_id": "TRB-0048",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-03-18",
+    "estado": "Pendiente",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0144",
+    "trabajador_id": "TRB-0048",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-03-18",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0145",
+    "trabajador_id": "TRB-0049",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-03-26",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0146",
+    "trabajador_id": "TRB-0049",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-03-26",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0147",
+    "trabajador_id": "TRB-0049",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-03-26",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0148",
+    "trabajador_id": "TRB-0050",
+    "nombre": "Copia de cédula de identidad",
+    "tipo": "Identificación",
+    "fecha": "2026-03-14",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0149",
+    "trabajador_id": "TRB-0050",
+    "nombre": "Certificado de afiliación AFP",
+    "tipo": "Previsión",
+    "fecha": "2026-03-14",
+    "estado": "Recibido",
+    "observacion": ""
+  },
+  {
+    "id": "DOC-0150",
+    "trabajador_id": "TRB-0050",
+    "nombre": "Certificado de antecedentes",
+    "tipo": "Antecedentes",
+    "fecha": "2026-03-14",
+    "estado": "Recibido",
+    "observacion": ""
+  }
+]

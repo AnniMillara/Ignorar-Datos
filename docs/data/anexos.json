@@ -1,0 +1,174 @@
+[
+  {
+    "id": "ANX-0001",
+    "contrato_id": "CTR-0035",
+    "trabajador_id": "TRB-0034",
+    "fecha_emision": "2026-06-05",
+    "tipo": "Cambio de remuneración",
+    "descripcion": "Se actualiza el sueldo base pactado según evaluación de desempeño.",
+    "estado": "Firmado",
+    "cambios": {
+      "nuevo_sueldo": 799000
+    }
+  },
+  {
+    "id": "ANX-0002",
+    "contrato_id": "CTR-0004",
+    "trabajador_id": "TRB-0004",
+    "fecha_emision": "2026-10-22",
+    "tipo": "Cambio de remuneración",
+    "descripcion": "Se actualiza el sueldo base pactado según evaluación de desempeño.",
+    "estado": "Firmado",
+    "cambios": {
+      "nuevo_sueldo": 2159000
+    }
+  },
+  {
+    "id": "ANX-0003",
+    "contrato_id": "CTR-0027",
+    "trabajador_id": "TRB-0027",
+    "fecha_emision": "2026-11-03",
+    "tipo": "Prórroga de plazo",
+    "descripcion": "Las partes acuerdan prorrogar la vigencia del contrato de trabajo.",
+    "estado": "Firmado",
+    "cambios": {
+      "nueva_fecha_termino": "2027-05-16"
+    }
+  },
+  {
+    "id": "ANX-0004",
+    "contrato_id": "CTR-0008",
+    "trabajador_id": "TRB-0007",
+    "fecha_emision": "2026-08-29",
+    "tipo": "Teletrabajo",
+    "descripcion": "Se pacta modalidad híbrida de trabajo a distancia (Ley N.º 21.220).",
+    "estado": "Firmado",
+    "cambios": {}
+  },
+  {
+    "id": "ANX-0005",
+    "contrato_id": "CTR-0036",
+    "trabajador_id": "TRB-0035",
+    "fecha_emision": "2026-07-08",
+    "tipo": "Prórroga de plazo",
+    "descripcion": "Las partes acuerdan prorrogar la vigencia del contrato de trabajo.",
+    "estado": "Firmado",
+    "cambios": {
+      "nueva_fecha_termino": "2026-12-14"
+    }
+  },
+  {
+    "id": "ANX-0006",
+    "contrato_id": "CTR-0040",
+    "trabajador_id": "TRB-0040",
+    "fecha_emision": "2023-04-09",
+    "tipo": "Cambio de remuneración",
+    "descripcion": "Se actualiza el sueldo base pactado según evaluación de desempeño.",
+    "estado": "Pendiente de firma",
+    "cambios": {
+      "nuevo_sueldo": 3025000
+    }
+  },
+  {
+    "id": "ANX-0007",
+    "contrato_id": "CTR-0032",
+    "trabajador_id": "TRB-0032",
+    "fecha_emision": "2026-03-11",
+    "tipo": "Prórroga de plazo",
+    "descripcion": "Las partes acuerdan prorrogar la vigencia del contrato de trabajo.",
+    "estado": "Firmado",
+    "cambios": {
+      "nueva_fecha_termino": "2027-01-12"
+    }
+  },
+  {
+    "id": "ANX-0008",
+    "contrato_id": "CTR-0014",
+    "trabajador_id": "TRB-0013",
+    "fecha_emision": "2026-01-03",
+    "tipo": "Cambio de jornada",
+    "descripcion": "Se ajusta la jornada ordinaria a 42 horas semanales conforme a la Ley N.º 21.561.",
+    "estado": "Firmado",
+    "cambios": {
+      "nuevas_horas": 42
+    }
+  },
+  {
+    "id": "ANX-0009",
+    "contrato_id": "CTR-0031",
+    "trabajador_id": "TRB-0031",
+    "fecha_emision": "2025-08-09",
+    "tipo": "Cambio de remuneración",
+    "descripcion": "Se actualiza el sueldo base pactado según evaluación de desempeño.",
+    "estado": "Firmado",
+    "cambios": {
+      "nuevo_sueldo": 860000
+    }
+  },
+  {
+    "id": "ANX-0010",
+    "contrato_id": "CTR-0016",
+    "trabajador_id": "TRB-0015",
+    "fecha_emision": "2026-11-19",
+    "tipo": "Cambio de jornada",
+    "descripcion": "Se ajusta la jornada ordinaria a 42 horas semanales conforme a la Ley N.º 21.561.",
+    "estado": "Firmado",
+    "cambios": {
+      "nuevas_horas": 42
+    }
+  },
+  {
+    "id": "ANX-0011",
+    "contrato_id": "CTR-0003",
+    "trabajador_id": "TRB-0003",
+    "fecha_emision": "2023-03-28",
+    "tipo": "Cambio de jornada",
+    "descripcion": "Se ajusta la jornada ordinaria a 42 horas semanales conforme a la Ley N.º 21.561.",
+    "estado": "Firmado",
+    "cambios": {
+      "nuevas_horas": 42
+    }
+  },
+  {
+    "id": "ANX-0012",
+    "contrato_id": "CTR-0029",
+    "trabajador_id": "TRB-0029",
+    "fecha_emision": "2020-06-06",
+    "tipo": "Teletrabajo",
+    "descripcion": "Se pacta modalidad híbrida de trabajo a distancia (Ley N.º 21.220).",
+    "estado": "Pendiente de firma",
+    "cambios": {}
+  },
+  {
+    "id": "ANX-0013",
+    "contrato_id": "CTR-0019",
+    "trabajador_id": "TRB-0018",
+    "fecha_emision": "2025-07-25",
+    "tipo": "Teletrabajo",
+    "descripcion": "Se pacta modalidad híbrida de trabajo a distancia (Ley N.º 21.220).",
+    "estado": "Firmado",
+    "cambios": {}
+  },
+  {
+    "id": "ANX-0014",
+    "contrato_id": "CTR-0011",
+    "trabajador_id": "TRB-0010",
+    "fecha_emision": "2024-11-26",
+    "tipo": "Teletrabajo",
+    "descripcion": "Se pacta modalidad híbrida de trabajo a distancia (Ley N.º 21.220).",
+    "estado": "Firmado",
+    "cambios": {}
+  },
+  {
+    "id": "ANX-0015",
+    "contrato_id": "CTR-0028",
+    "trabajador_id": "TRB-0028",
+    "fecha_emision": "2026-09-14",
+    "tipo": "Cambio de jornada",
+    "descripcion": "Se ajusta la jornada ordinaria a 42 horas semanales conforme a la Ley N.º 21.561.",
+    "estado": "Firmado",
+    "cambios": {
+      "nuevas_horas": 42
+    }
+  }
+]

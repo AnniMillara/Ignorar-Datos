@@ -1,0 +1,98 @@
+[
+  {
+    "id": "USR-001",
+    "nombre": "Administrador Demo",
+    "rut": "11.415.385-0",
+    "email": "admin@demo.cl",
+    "username": "admin",
+    "password": "123456",
+    "rol": "Administrador",
+    "empresa_id": null,
+    "fecha_creacion": "2022-12-18",
+    "estado": "Activo"
+  },
+  {
+    "id": "USR-002",
+    "nombre": "Ana María Reyes Soto",
+    "rut": "11.626.908-2",
+    "email": "areyes@andes.example",
+    "username": "areyes",
+    "password": "demo1234",
+    "rol": "Recursos Humanos",
+    "empresa_id": "EMP-001",
+    "fecha_creacion": "2024-10-08",
+    "estado": "Activo"
+  },
+  {
+    "id": "USR-003",
+    "nombre": "Luis Alberto Pino Vera",
+    "rut": "15.131.434-1",
+    "email": "lpino@andes.example",
+    "username": "lpino",
+    "password": "demo1234",
+    "rol": "Remuneraciones",
+    "empresa_id": "EMP-001",
+    "fecha_creacion": "2025-01-16",
+    "estado": "Activo"
+  },
+  {
+    "id": "USR-004",
+    "nombre": "Rosa Elena Campos Díaz",
+    "rut": "17.312.633-6",
+    "email": "rcampos@cordillerasur.example",
+    "username": "rcampos",
+    "password": "demo1234",
+    "rol": "Supervisor",
+    "empresa_id": "EMP-002",
+    "fecha_creacion": "2025-04-26",
+    "estado": "Activo"
+  },
+  {
+    "id": "USR-005",
+    "nombre": "Marco Antonio Lagos Peña",
+    "rut": "12.840.412-0",
+    "email": "mlagos@pacificolog.example",
+    "username": "mlagos",
+    "password": "demo1234",
+    "rol": "Recursos Humanos",
+    "empresa_id": "EMP-003",
+    "fecha_creacion": "2025-08-04",
+    "estado": "Activo"
+  },
+  {
+    "id": "USR-006",
+    "nombre": "Daniela Paz Ortiz Mella",
+    "rut": "17.845.263-0",
+    "email": "dortiz@australtech.example",
+    "username": "dortiz",
+    "password": "demo1234",
+    "rol": "Consulta",
+    "empresa_id": "EMP-004",
+    "fecha_creacion": "2026-02-20",
+    "estado": "Activo"
+  },
+  {
+    "id": "USR-007",
+    "nombre": "Pedro Pablo Rubio Leiva",
+    "rut": "11.162.077-6",
+    "email": "prubio@australtech.example",
+    "username": "prubio",
+    "password": "demo1234",
+    "rol": "Remuneraciones",
+    "empresa_id": "EMP-004",
+    "fecha_creacion": "2026-04-11",
+    "estado": "Activo"
+  },
+  {
+    "id": "USR-008",
+    "nombre": "Javier Ignacio Toro Núñez",
+    "rut": "10.411.711-2",
+    "email": "jtoro@valleverde.example",
+    "username": "jtoro",
+    "password": "demo1234",
+    "rol": "Recursos Humanos",
+    "empresa_id": "EMP-005",
+    "fecha_creacion": "2025-08-24",
+    "estado": "Inactivo"
+  }
+]
