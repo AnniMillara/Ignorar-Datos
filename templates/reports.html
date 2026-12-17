@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}Reportes{% endblock %}
+{% block page_id %}reports{% endblock %}
+{% block breadcrumb %}Gestión / Reportes{% endblock %}
+{% block heading %}Reportes{% endblock %}
+{% block content %}
+{% set reports_list = [
+  ('report-contracts-all', 'Contratos completos', 'Todos los contratos con RUT, cargo, área, fechas y estado.', url_for('export_contracts'), 'contract'),
+  ('report-contracts-30', 'Vencimientos próximos 30 días', 'Contratos que vencen hoy o dentro de los próximos 30 días.', url_for('export_contracts', vencimiento='prox_30', sort='dias'), 'clock'),
+  ('report-contracts-expired', 'Contratos vencidos', 'Contratos cuya fecha de término ya pasó.', url_for('export_contracts', vencimiento='vencido'), 'alert'),
+  ('report-contracts-fixed', 'Contratos a plazo fijo', 'Contratos a plazo fijo ordenados por fecha de término.', url_for('export_contracts', tipo='Plazo fijo'), 'calendar'),
+  ('report-payroll', 'Libro de remuneraciones', 'Nómina del período actual con haberes, descuentos y líquido.', url_for('export_payroll', periodo=period), 'wallet'),
+] %}
+<section class="report-grid" data-testid="reports-list">
+  {% for tid, title, desc, href, ic in reports_list %}
+  <article class="card report-card" data-testid="{{ tid }}">
+    <span class="kpi-icon bg-emerald-50 text-emerald-700">{{ icon(ic, 'icon') }}</span>
+    <div class="grow">
+      <h2 class="card-title">{{ title }}</h2>
+      <p class="card-sub mt-1">{{ desc }}</p>
+    </div>
+    <a href="{{ href }}" class="btn btn-excel btn-sm self-start" id="btn-{{ tid }}" data-testid="btn-{{ tid }}" download>{{ icon('download', 'icon-sm') }}Descargar .xlsx</a>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="card mt-6 overflow-hidden" data-testid="headcount-summary">
+  <div class="card-head"><div><h2 class="card-title">Resumen de dotación por área</h2><p class="card-sub">Estado de contratos al {{ today|fecha }}</p></div></div>
+  <div class="table-wrap">
+    <table class="table table-num" data-testid="headcount-table">
+      <thead><tr><th>Área</th><th class="num">Dotación</th><th class="num">Indefinidos</th><th class="num">Por vencer (≤ 30 días)</th><th class="num">Vencidos</th><th></th></tr></thead>
+      <tbody>
+      {% for s in summary %}
+        <tr data-testid="headcount-row" data-area="{{ s.area }}">
+          <td class="font-medium text-gray-900">{{ s.area }}</td>
+          <td class="num">{{ s.dotacion }}</td>
+          <td class="num">{{ s.indefinidos }}</td>
+          <td class="num">{% if s.por_vencer %}<span class="days days-naranja">{{ s.por_vencer }}</span>{% else %}0{% endif %}</td>
+          <td class="num">{% if s.vencidos %}<span class="days days-rojo">{{ s.vencidos }}</span>{% else %}0{% endif %}</td>
+          <td class="text-right"><a class="btn btn-ghost btn-sm" href="{{ url_for('contracts', area=s.area) }}">Ver contratos {{ icon('chevron-right', 'icon-sm') }}</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr><td>Total</td><td class="num">{{ summary|sum(attribute='dotacion') }}</td><td class="num">{{ summary|sum(attribute='indefinidos') }}</td>
+        <td class="num">{{ summary|sum(attribute='por_vencer') }}</td><td class="num">{{ summary|sum(attribute='vencidos') }}</td><td></td></tr></tfoot>
+    </table>
+  </div>
+</section>
+{% endblock %}

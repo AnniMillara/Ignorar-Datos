@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}Remuneraciones{% endblock %}
+{% block page_id %}payroll{% endblock %}
+{% block breadcrumb %}Gestión / Remuneraciones{% endblock %}
+{% block heading %}Remuneraciones{% endblock %}
+{% block content %}
+<form method="get" action="{{ url_for('payroll') }}" class="card filter-card" id="payroll-filters" data-testid="payroll-filters" role="search">
+  <div class="filter-top">
+    <select class="input sm:w-48" id="payroll-period" name="periodo" data-testid="payroll-period" aria-label="Período">
+      {% for p in periods %}<option value="{{ p }}" {{ 'selected' if p == period }}>{{ period_label(p) }}</option>{% endfor %}
+    </select>
+    <label class="input-icon grow" for="payroll-search">
+      {{ icon('search', 'icon-sm') }}
+      <input class="input" type="search" id="payroll-search" name="q" value="{{ args.get('q', '') }}" placeholder="Buscar por RUT o nombre" data-testid="payroll-search" autocomplete="off">
+    </label>
+    <select class="input sm:w-48" id="payroll-filter-area" name="area" data-testid="payroll-filter-area" aria-label="Área">
+      <option value="">Todas las áreas</option>
+      {% for a in areas %}<option value="{{ a }}" {{ 'selected' if args.get('area') == a }}>{{ a }}</option>{% endfor %}
+    </select>
+    <div class="flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary" id="payroll-btn-search" data-testid="payroll-btn-search">Consultar</button>
+      <a href="{{ export_url }}" class="btn btn-excel" id="payroll-btn-export" data-testid="payroll-btn-export" download>{{ icon('download', 'icon-sm') }}Exportar a Excel (.xlsx)</a>
+    </div>
+  </div>
+</form>
+
+<section class="kpi-grid kpi-grid-4 mt-6" data-testid="payroll-totals">
+  <div class="kpi"><span class="kpi-label">Trabajadores en nómina</span><span class="kpi-value" data-testid="payroll-count">{{ rows|length }}</span><span class="kpi-foot">{{ period_label(period) }}</span></div>
+  <div class="kpi"><span class="kpi-label">Total imponible</span><span class="kpi-value kpi-value-sm">{{ totals.imponible|clp }}</span><span class="kpi-foot">Base + gratificación</span></div>
+  <div class="kpi"><span class="kpi-label">Total descuentos</span><span class="kpi-value kpi-value-sm">{{ totals.total_descuentos|clp }}</span><span class="kpi-foot">AFP, salud y cesantía</span></div>
+  <div class="kpi"><span class="kpi-label">Líquido a pagar</span><span class="kpi-value kpi-value-sm text-emerald-700" data-testid="payroll-total-liquido">{{ totals.liquido|clp }}</span><span class="kpi-foot">Incluye no imponibles</span></div>
+</section>
+
+<section class="card mt-6 overflow-hidden" data-testid="payroll-results">
+  <div class="card-head">
+    <div>
+      <h2 class="card-title">Libro de remuneraciones · {{ period_label(period) }}</h2>
+      <p class="card-sub">Cálculo simplificado y referencial para simulación (no incluye impuesto único ni topes imponibles).</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="table table-num" id="payroll-table" data-testid="payroll-table">
+      <thead>
+        <tr><th>RUT</th><th>Colaborador</th><th class="num">Sueldo base</th><th class="num">Gratificación</th><th class="num">Imponible</th>
+          <th class="num">AFP</th><th class="num">Salud</th><th class="num">Cesantía</th><th class="num">No imponibles</th><th class="num">Líquido</th></tr>
+      </thead>
+      <tbody>
+      {% for r in rows %}
+        <tr data-testid="payroll-row" data-rut="{{ r.rut }}" data-liquido="{{ r.liquido }}">
+          <td class="whitespace-nowrap font-mono text-[13px]">{{ r.rut }}</td>
+          <td><div class="font-medium text-gray-900">{{ r.nombre_completo }}</div><div class="text-xs text-muted">{{ r.cargo }} · {{ r.area }}</div></td>
+          <td class="num">{{ r.base_mes|clp }}</td>
+          <td class="num">{{ r.gratificacion|clp }}</td>
+          <td class="num">{{ r.imponible|clp }}</td>
+          <td class="num text-red-700">−{{ r.desc_afp|clp }}</td>
+          <td class="num text-red-700">−{{ r.desc_salud|clp }}</td>
+          <td class="num text-red-700">{{ ('−' ~ (r.desc_cesantia|clp)) if r.desc_cesantia else '—' }}</td>
+          <td class="num">{{ r.no_imponibles|clp }}</td>
+          <td class="num font-semibold text-gray-900">{{ r.liquido|clp }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="10" class="empty">Sin trabajadores para los filtros seleccionados.</td></tr>
+      {% endfor %}
+      </tbody>
+      {% if rows %}
+      <tfoot>
+        <tr><td colspan="2">Totales</td><td class="num">{{ totals.base_mes|clp }}</td><td class="num">{{ totals.gratificacion|clp }}</td>
+          <td class="num">{{ totals.imponible|clp }}</td><td colspan="3" class="num text-red-700">−{{ totals.total_descuentos|clp }}</td>
+          <td class="num">{{ totals.no_imponibles|clp }}</td><td class="num">{{ totals.liquido|clp }}</td></tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</section>
+{% endblock %}

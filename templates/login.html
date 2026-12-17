@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block body_class %}login-body{% endblock %}
+{% block page_id %}login{% endblock %}
+{% block shell %}
+<div class="login-wrap">
+  <section class="login-hero" aria-hidden="true">
+    <div class="flex items-center gap-3">
+      <span class="brand-mark brand-mark-light">{{ icon('logo', 'icon') }}</span>
+      <span class="text-lg font-semibold tracking-tight">ContractFlow</span>
+    </div>
+    <div class="max-w-md">
+      <h2 class="text-3xl font-semibold leading-tight">Contratos, dotación y remuneraciones en un solo lugar.</h2>
+      <p class="mt-4 text-emerald-50/80">Controla vencimientos, anexos y nóminas de tu empresa con alertas claras y reportes listos para Excel.</p>
+      <ul class="hero-stats">
+        <li><strong>{{ total_employees }}</strong><span>colaboradores</span></li>
+        <li><strong>{{ areas|length }}</strong><span>áreas</span></li>
+        <li><strong>.xlsx</strong><span>exportación</span></li>
+      </ul>
+    </div>
+    <p class="text-xs text-emerald-50/70">Entorno de simulación para entrenamiento RPA. Todos los datos son ficticios.</p>
+  </section>
+
+  <section class="login-panel">
+    <form method="post" class="login-card" id="login-form" data-testid="login-form" novalidate>
+      <div class="lg:hidden flex items-center gap-2 mb-6">
+        <span class="brand-mark">{{ icon('logo', 'icon') }}</span>
+        <span class="font-semibold text-gray-900">ContractFlow</span>
+      </div>
+      <h1 class="text-2xl font-semibold text-gray-900">Iniciar sesión</h1>
+      <p class="mt-1 text-sm text-muted">Ingresa con tu cuenta corporativa.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }} mt-5" role="status" data-testid="flash-message">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+      {% if error %}
+        <div class="flash flash-error mt-5" role="alert" id="login-error" data-testid="login-error">
+          {{ icon('alert', 'icon-sm') }}<span>{{ error }}</span>
+        </div>
+      {% endif %}
+
+      <label class="field mt-6" for="email">
+        <span class="field-label">Correo electrónico</span>
+        <span class="input-icon">
+          {{ icon('mail', 'icon-sm') }}
+          <input class="input" type="email" id="email" name="email" value="{{ email }}" autocomplete="username"
+                 placeholder="nombre@empresa.cl" required data-testid="login-email">
+        </span>
+      </label>
+      <label class="field mt-4" for="password">
+        <span class="field-label">Contraseña</span>
+        <span class="input-icon">
+          {{ icon('lock', 'icon-sm') }}
+          <input class="input" type="password" id="password" name="password" autocomplete="current-password"
+                 placeholder="••••••" required data-testid="login-password">
+        </span>
+      </label>
+
+      <button type="submit" class="btn btn-primary w-full mt-6" id="login-submit" data-testid="login-submit">Ingresar</button>
+
+      <div class="demo-box mt-6" data-testid="login-demo-credentials">
+        {{ icon('info', 'icon-sm') }}
+        <div>
+          <div class="font-medium text-gray-800">Credenciales de demostración</div>
+          <div>Usuario: <code>admin@demo.cl</code> · Contraseña: <code>123456</code></div>
+          <div class="mt-1 text-xs">Acceso solo demostrativo; no representa un mecanismo de seguridad real.</div>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

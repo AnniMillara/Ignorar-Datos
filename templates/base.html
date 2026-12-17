@@ -1,0 +1,98 @@
+{% from '_macros.html' import icon %}
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ContractFlow{% endblock %} · ContractFlow RR. HH.</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="{% block body_class %}app-body{% endblock %}" data-page="{% block page_id %}{% endblock %}">
+{% block shell %}
+<div class="shell">
+  <aside class="sidebar" id="sidebar" data-testid="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-mark">{{ icon('logo', 'icon') }}</span>
+      <div>
+        <div class="brand-name">ContractFlow</div>
+        <div class="brand-sub">RR. HH. y Remuneraciones</div>
+      </div>
+    </div>
+
+    <div class="sidebar-company" title="{{ company.razon_social }}">
+      {{ icon('building', 'icon-sm') }}
+      <div class="min-w-0">
+        <div class="truncate font-medium text-gray-800">{{ company.razon_social }}</div>
+        <div class="text-xs text-muted">RUT {{ company.rut }}</div>
+      </div>
+    </div>
+
+    {% set nav = [
+      ('dashboard', 'Dashboard', 'dashboard', 'nav-dashboard'),
+      ('employees', 'Colaboradores', 'users', 'nav-employees'),
+      ('contracts', 'Contratos y anexos', 'contract', 'nav-contracts'),
+      ('payroll', 'Remuneraciones', 'wallet', 'nav-payroll'),
+      ('reports', 'Reportes', 'chart', 'nav-reports'),
+    ] %}
+    <nav class="sidebar-nav" id="sidebar-nav" data-testid="sidebar-nav" aria-label="Menú principal">
+      <div class="nav-label">Gestión</div>
+      {% for endpoint, label, ic, tid in nav %}
+        {% set is_active = request.endpoint == endpoint or (endpoint == 'contracts' and request.endpoint == 'contract_detail') %}
+        <a href="{{ url_for(endpoint) }}" class="nav-link {{ 'is-active' if is_active }}" id="{{ tid }}" data-testid="{{ tid }}"
+           {% if is_active %}aria-current="page"{% endif %}>
+          {{ icon(ic, 'icon') }}<span>{{ label }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="nav-link" id="nav-logout" data-testid="nav-logout">
+        {{ icon('logout', 'icon') }}<span>Cerrar sesión</span>
+      </a>
+      <p class="demo-note">Entorno de simulación · datos ficticios</p>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop" data-testid="sidebar-backdrop"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn lg:hidden" id="btn-toggle-sidebar" data-testid="btn-toggle-sidebar" aria-label="Abrir menú" aria-controls="sidebar">
+        {{ icon('menu', 'icon') }}
+      </button>
+      <div class="min-w-0">
+        <div class="breadcrumb">{% block breadcrumb %}Inicio{% endblock %}</div>
+        <h1 class="page-title" data-testid="page-title">{% block heading %}{% endblock %}</h1>
+      </div>
+      <div class="ml-auto flex items-center gap-3">
+        <span class="today-chip" data-testid="today-date" data-date="{{ today.isoformat() }}">
+          {{ icon('calendar', 'icon-sm') }}Hoy {{ today|fecha }}
+        </span>
+        <div class="user-chip" data-testid="current-user">
+          <span class="avatar">AD</span>
+          <span class="hidden md:block leading-tight">
+            <span class="block text-sm font-medium text-gray-800">{{ current_user.nombre }}</span>
+            <span class="block text-xs text-muted">{{ current_user.email }}</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" id="main-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}" role="status" data-testid="flash-message">
+            {{ icon('check' if category == 'success' else 'info', 'icon-sm') }}<span>{{ message }}</span>
+            <button type="button" class="ml-auto js-dismiss" aria-label="Cerrar">{{ icon('x', 'icon-sm') }}</button>
+          </div>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

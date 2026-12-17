@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, sort_header, status_badge, days_label, pagination_bar %}
+{% block title %}Contratos y anexos{% endblock %}
+{% block page_id %}contracts{% endblock %}
+{% block breadcrumb %}Gestión / Contratos y anexos{% endblock %}
+{% block heading %}Contratos y anexos{% endblock %}
+{% block content %}
+<form method="get" action="{{ url_for('contracts') }}" class="card filter-card" id="contracts-filters" data-testid="contracts-filters" role="search">
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="hidden" name="dir" value="{{ direction }}">
+  <input type="hidden" name="per_page" value="{{ pagination.per_page }}">
+
+  <div class="filter-top">
+    <label class="input-icon grow" for="contracts-search">
+      {{ icon('search', 'icon-sm') }}
+      <input class="input" type="search" id="contracts-search" name="q" value="{{ args.get('q', '') }}"
+             placeholder="Buscar por RUT, nombre, cargo o N.º de contrato" data-testid="contracts-search" autocomplete="off">
+    </label>
+    <div class="flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary" id="btn-apply-filters" data-testid="btn-apply-filters">{{ icon('filter', 'icon-sm') }}Aplicar filtros</button>
+      <a href="{{ url_for('contracts') }}" class="btn btn-secondary" id="btn-clear-filters" data-testid="btn-clear-filters">{{ icon('x', 'icon-sm') }}Limpiar</a>
+      <a href="{{ export_url }}" class="btn btn-excel" id="btn-export-excel" data-testid="btn-export-excel" download>{{ icon('download', 'icon-sm') }}Exportar a Excel (.xlsx)</a>
+    </div>
+  </div>
+
+  <div class="filter-grid">
+    <label class="field" for="filter-area">
+      <span class="field-label">Área</span>
+      <select class="input" id="filter-area" name="area" data-testid="filter-area">
+        <option value="">Todas</option>
+        {% for a in areas %}<option value="{{ a }}" {{ 'selected' if args.get('area') == a }}>{{ a }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field" for="filter-tipo">
+      <span class="field-label">Tipo de contrato</span>
+      <select class="input" id="filter-tipo" name="tipo" data-testid="filter-tipo">
+        <option value="">Todos</option>
+        {% for t in contract_types %}<option value="{{ t }}" {{ 'selected' if args.get('tipo') == t }}>{{ t }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field" for="filter-estado">
+      <span class="field-label">Estado</span>
+      <select class="input" id="filter-estado" name="estado" data-testid="filter-estado">
+        <option value="">Todos</option>
+        {% for s in contract_states %}<option value="{{ s }}" {{ 'selected' if args.get('estado') == s }}>{{ s }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field" for="filter-vencimiento">
+      <span class="field-label">Vencimiento</span>
+      <select class="input" id="filter-vencimiento" name="vencimiento" data-testid="filter-vencimiento">
+        <option value="">Cualquiera</option>
+        {% for k, label in buckets.items() %}<option value="{{ k }}" {{ 'selected' if args.get('vencimiento') == k }}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field" for="filter-desde">
+      <span class="field-label">Término desde</span>
+      <input class="input" type="date" id="filter-desde" name="desde" value="{{ args.get('desde', '') }}" data-testid="filter-fecha-desde">
+    </label>
+    <label class="field" for="filter-hasta">
+      <span class="field-label">Término hasta</span>
+      <input class="input" type="date" id="filter-hasta" name="hasta" value="{{ args.get('hasta', '') }}" data-testid="filter-fecha-hasta">
+    </label>
+  </div>
+</form>
+
+<section class="card mt-6 overflow-hidden" data-testid="contracts-results">
+  <div class="card-head">
+    <div>
+      <h2 class="card-title">Listado de contratos</h2>
+      <p class="card-sub">
+        <span id="contracts-results-count" data-testid="contracts-results-count" data-count="{{ pagination.total }}">{{ pagination.total }} {{ 'contrato encontrado' if pagination.total == 1 else 'contratos encontrados' }}</span>
+        {% if active_filters %}· <span data-testid="contracts-active-filters" data-count="{{ active_filters }}">{{ active_filters }} {{ 'filtro activo' if active_filters == 1 else 'filtros activos' }}</span>{% endif %}
+      </p>
+    </div>
+    <div class="legend">
+      <span><span class="dot dot-rojo"></span>≤ 10 días / vencido</span>
+      <span><span class="dot dot-naranja"></span>11–30 días</span>
+      <span><span class="dot dot-verde"></span>&gt; 30 días</span>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="table" id="contracts-table" data-testid="contracts-table">
+      <thead>
+        <tr>
+          {{ sort_header('rut', 'RUT', sort, direction, 'contracts') }}
+          {{ sort_header('nombre', 'Nombre completo', sort, direction, 'contracts') }}
+          {{ sort_header('cargo', 'Cargo', sort, direction, 'contracts') }}
+          {{ sort_header('area', 'Área', sort, direction, 'contracts') }}
+          {{ sort_header('tipo', 'Tipo', sort, direction, 'contracts') }}
+          {{ sort_header('inicio', 'Inicio', sort, direction, 'contracts') }}
+          {{ sort_header('termino', 'Término', sort, direction, 'contracts') }}
+          {{ sort_header('dias', 'Plazo', sort, direction, 'contracts') }}
+          {{ sort_header('estado', 'Estado', sort, direction, 'contracts') }}
+          <th class="text-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in pagination.rows %}
+        <tr id="contract-row-{{ r.id }}" data-testid="contract-row" data-contract-id="{{ r.id }}" data-rut="{{ r.rut }}"
+            data-status="{{ r.estado }}" data-days="{{ '' if r.dias is none else r.dias }}" class="row-{{ r.semaforo }}">
+          <td class="whitespace-nowrap font-mono text-[13px]" data-col="rut">{{ r.rut }}</td>
+          <td data-col="nombre">
+            <div class="font-medium text-gray-900">{{ r.nombre_completo }}</div>
+            <div class="text-xs text-muted">{{ r.id }}{% if r.anexos %} · {{ icon('paperclip', 'icon-xs inline') }} {{ r.anexos|length }} {{ 'anexo' if r.anexos|length == 1 else 'anexos' }}{% endif %}</div>
+          </td>
+          <td data-col="cargo">{{ r.cargo }}</td>
+          <td data-col="area">{{ r.area }}</td>
+          <td class="whitespace-nowrap" data-col="tipo">{{ r.tipo }}</td>
+          <td class="whitespace-nowrap" data-col="inicio">{{ r.fecha_inicio|fecha }}</td>
+          <td class="whitespace-nowrap" data-col="termino">{{ r.fecha_termino|fecha }}</td>
+          <td class="whitespace-nowrap" data-col="dias">{{ days_label(r) }}</td>
+          <td data-col="estado">{{ status_badge(r) }}</td>
+          <td class="text-right">
+            <a href="{{ url_for('contract_detail', contract_id=r.id) }}" class="btn btn-ghost btn-sm" data-testid="btn-view-contract" data-contract-id="{{ r.id }}">{{ icon('eye', 'icon-sm') }}Ver</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr data-testid="contracts-empty"><td colspan="10" class="empty">No se encontraron contratos con los filtros aplicados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination_bar(pagination, 'contracts', per_page_options) }}
+</section>
+{% endblock %}

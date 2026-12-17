@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, status_badge, days_label %}
+{% block title %}Dashboard{% endblock %}
+{% block page_id %}dashboard{% endblock %}
+{% block breadcrumb %}Inicio / Dashboard{% endblock %}
+{% block heading %}Resumen general{% endblock %}
+{% block content %}
+<section class="kpi-grid" data-testid="dashboard-kpis">
+  <a href="{{ url_for('employees') }}" class="kpi" data-testid="kpi-total" data-value="{{ total }}">
+    <span class="kpi-icon bg-emerald-50 text-emerald-700">{{ icon('users', 'icon') }}</span>
+    <span class="kpi-label">Colaboradores</span>
+    <span class="kpi-value">{{ total }}</span>
+    <span class="kpi-foot">{{ active }} con contrato vigente</span>
+  </a>
+  <a href="{{ url_for('contracts', vencimiento='vencido') }}" class="kpi kpi-rojo" data-testid="kpi-vencidos" data-value="{{ counts.vencido }}">
+    <span class="kpi-icon bg-red-50 text-red-600">{{ icon('alert', 'icon') }}</span>
+    <span class="kpi-label">Contratos vencidos</span>
+    <span class="kpi-value">{{ counts.vencido }}</span>
+    <span class="kpi-foot">Requieren finiquito o renovación</span>
+  </a>
+  <a href="{{ url_for('contracts', vencimiento='hoy') }}" class="kpi kpi-rojo" data-testid="kpi-hoy" data-value="{{ counts.hoy }}">
+    <span class="kpi-icon bg-red-50 text-red-600">{{ icon('clock', 'icon') }}</span>
+    <span class="kpi-label">Vencen hoy</span>
+    <span class="kpi-value">{{ counts.hoy }}</span>
+    <span class="kpi-foot">{{ today|fecha }}</span>
+  </a>
+  <a href="{{ url_for('contracts', vencimiento='prox_10') }}" class="kpi kpi-rojo" data-testid="kpi-prox-10" data-value="{{ counts.prox_10 }}">
+    <span class="kpi-icon bg-red-50 text-red-600">{{ icon('calendar', 'icon') }}</span>
+    <span class="kpi-label">Próximos 10 días</span>
+    <span class="kpi-value">{{ counts.prox_10 }}</span>
+    <span class="kpi-foot">Alerta crítica</span>
+  </a>
+  <a href="{{ url_for('contracts', vencimiento='15_30') }}" class="kpi kpi-naranja" data-testid="kpi-15-30" data-value="{{ counts['15_30'] }}">
+    <span class="kpi-icon bg-orange-50 text-orange-600">{{ icon('calendar', 'icon') }}</span>
+    <span class="kpi-label">Entre 15 y 30 días</span>
+    <span class="kpi-value">{{ counts['15_30'] }}</span>
+    <span class="kpi-foot">Planificar renovación</span>
+  </a>
+  <a href="{{ url_for('payroll') }}" class="kpi" data-testid="kpi-payroll" data-value="{{ payroll_total }}">
+    <span class="kpi-icon bg-emerald-50 text-emerald-700">{{ icon('wallet', 'icon') }}</span>
+    <span class="kpi-label">Líquido del mes</span>
+    <span class="kpi-value kpi-value-sm">{{ payroll_total|clp }}</span>
+    <span class="kpi-foot">Simulación de nómina</span>
+  </a>
+</section>
+
+<div class="grid gap-6 xl:grid-cols-3 mt-6">
+  <section class="card xl:col-span-2" data-testid="upcoming-expirations">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Vencimientos próximos</h2>
+        <p class="card-sub">Contratos vencidos o que vencen en los próximos 30 días</p>
+      </div>
+      <a href="{{ url_for('contracts', vencimiento='prox_30') }}" class="btn btn-ghost btn-sm" data-testid="btn-view-all-expirations">Ver todos {{ icon('chevron-right', 'icon-sm') }}</a>
+    </div>
+    <div class="table-wrap">
+      <table class="table" data-testid="upcoming-table">
+        <thead><tr><th>Colaborador</th><th>Contrato</th><th>Término</th><th>Plazo</th><th>Estado</th></tr></thead>
+        <tbody>
+        {% for r in upcoming %}
+          <tr data-testid="upcoming-row" data-contract-id="{{ r.id }}">
+            <td>
+              <a class="link-strong" href="{{ url_for('contract_detail', contract_id=r.id) }}">{{ r.nombre_completo }}</a>
+              <div class="text-xs text-muted">{{ r.rut }} · {{ r.cargo }}</div>
+            </td>
+            <td>{{ r.tipo }}</td>
+            <td class="whitespace-nowrap">{{ r.fecha_termino|fecha }}</td>
+            <td class="whitespace-nowrap">{{ days_label(r) }}</td>
+            <td>{{ status_badge(r) }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="empty">Sin vencimientos en los próximos 30 días.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="flex flex-col gap-6">
+    <section class="card" data-testid="expiry-distribution">
+      <div class="card-head"><div><h2 class="card-title">Semáforo de vencimientos</h2><p class="card-sub">Contratos activos por plazo restante</p></div></div>
+      {% set bars = [
+        ('Vencidos', counts.vencido, 'rojo', 'vencido'),
+        ('Vencen hoy', counts.hoy, 'rojo', 'hoy'),
+        ('1 a 10 días', counts.prox_10, 'rojo', 'prox_10'),
+        ('15 a 30 días', counts['15_30'], 'naranja', '15_30'),
+        ('Más de 30 días', counts.mas_30, 'verde', 'mas_30'),
+        ('Indefinidos', counts.indefinido, 'verde', 'indefinido'),
+      ] %}
+      {% set max_bar = (bars|map(attribute=1)|max) or 1 %}
+      <ul class="bars">
+        {% for label, value, color, key in bars %}
+        <li>
+          <a href="{{ url_for('contracts', vencimiento=key) }}" class="bar-row" data-testid="bar-{{ key }}">
+            <span class="bar-label">{{ label }}</span>
+            <span class="bar-track"><span class="bar-fill bar-{{ color }}" style="width: {{ (value / max_bar * 100)|round(1) }}%"></span></span>
+            <span class="bar-value">{{ value }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card" data-testid="area-distribution">
+      <div class="card-head"><div><h2 class="card-title">Dotación por área</h2><p class="card-sub">Contratos activos</p></div></div>
+      {% set max_area = (by_area.values()|max) or 1 %}
+      <ul class="bars">
+        {% for a, n in by_area.items() %}
+        <li>
+          <a href="{{ url_for('contracts', area=a) }}" class="bar-row">
+            <span class="bar-label">{{ a }}</span>
+            <span class="bar-track"><span class="bar-fill bar-emerald" style="width: {{ (n / max_area * 100)|round(1) }}%"></span></span>
+            <span class="bar-value">{{ n }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      <div class="type-chips">
+        {% for t, n in by_type.items() %}<span class="chip">{{ t }} <strong>{{ n }}</strong></span>{% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

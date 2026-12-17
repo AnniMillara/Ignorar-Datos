@@ -1,0 +1,99 @@
+{# Iconos SVG en línea (trazo 1.75, estilo consistente, sin dependencias externas) #}
+{% set ICONS = {
+  'dashboard': '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  'contract': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/><path d="M8 9h2"/>',
+  'wallet': '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  'chart': '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  'logout': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  'search': '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  'filter': '<path d="M22 3H2l8 9.46V19l4 2v-8.54Z"/>',
+  'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+  'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+  'sort': '<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',
+  'arrow-up': '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  'arrow-down': '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+  'alert': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  'clock': '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  'check': '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m22 4-10 10.01-3-3"/>',
+  'calendar': '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  'menu': '<path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/>',
+  'eye': '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  'sheet': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>',
+  'briefcase': '<rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  'paperclip': '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+  'lock': '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  'mail': '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  'info': '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  'building': '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>',
+  'logo': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/>'
+} %}
+
+{% macro icon(name, cls='icon') -%}
+<svg class="{{ cls }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ ICONS[name]|safe }}</svg>
+{%- endmacro %}
+
+{% macro sort_header(field, label, sort, direction, prefix) -%}
+{% set is_active = sort == field %}
+{% set next_dir = 'desc' if is_active and direction == 'asc' else 'asc' %}
+<th scope="col" aria-sort="{{ ('ascending' if direction == 'asc' else 'descending') if is_active else 'none' }}">
+  <a href="{{ url_with(sort=field, dir=next_dir, page=None) }}" class="th-sort {{ 'is-active' if is_active }}"
+     id="{{ prefix }}-sort-{{ field }}" data-testid="{{ prefix }}-sort-{{ field }}" data-sort-field="{{ field }}"
+     data-sort-dir="{{ direction if is_active else '' }}">
+    {{ label }}
+    {% if is_active %}{{ icon('arrow-up' if direction == 'asc' else 'arrow-down', 'icon-xs') }}{% else %}{{ icon('sort', 'icon-xs opacity-40') }}{% endif %}
+  </a>
+</th>
+{%- endmacro %}
+
+{% macro status_badge(row) -%}
+<span class="badge badge-{{ row.semaforo }}" data-testid="contract-status" data-status="{{ row.estado }}">
+  <span class="dot"></span>{{ row.estado }}
+</span>
+{%- endmacro %}
+
+{% macro days_label(row) -%}
+{% if row.dias is none %}<span class="text-muted">Indefinido</span>
+{% elif row.dias < 0 %}<span class="days days-rojo">Vencido hace {{ -row.dias }} {{ 'día' if row.dias == -1 else 'días' }}</span>
+{% elif row.dias == 0 %}<span class="days days-rojo">Vence hoy</span>
+{% else %}<span class="days days-{{ row.semaforo }}">{{ row.dias }} {{ 'día' if row.dias == 1 else 'días' }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro pagination_bar(p, prefix, per_page_options) -%}
+<div class="pagination" id="{{ prefix }}-pagination" data-testid="{{ prefix }}-pagination"
+     data-page="{{ p.page }}" data-pages="{{ p.pages }}" data-total="{{ p.total }}">
+  <div class="flex items-center gap-3 text-sm text-muted">
+    <span id="{{ prefix }}-pagination-info" data-testid="{{ prefix }}-pagination-info">
+      Mostrando <strong>{{ p.first }}</strong>–<strong>{{ p.last }}</strong> de <strong>{{ p.total }}</strong>
+    </span>
+    <label class="flex items-center gap-2">
+      <span class="hidden sm:inline">Filas</span>
+      <select class="input input-sm js-per-page" id="{{ prefix }}-per-page" data-testid="{{ prefix }}-per-page" aria-label="Filas por página">
+        {% for n in per_page_options %}<option value="{{ n }}" {{ 'selected' if n == p.per_page }}>{{ n }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <nav class="flex items-center gap-1" aria-label="Paginación">
+    {% if p.page > 1 %}
+      <a class="page-btn" href="{{ url_with(page=p.page - 1) }}" id="{{ prefix }}-pagination-prev" data-testid="{{ prefix }}-pagination-prev" aria-label="Página anterior">{{ icon('chevron-left', 'icon-sm') }}</a>
+    {% else %}
+      <span class="page-btn is-disabled" id="{{ prefix }}-pagination-prev" data-testid="{{ prefix }}-pagination-prev" aria-disabled="true">{{ icon('chevron-left', 'icon-sm') }}</span>
+    {% endif %}
+    {% for n in range(1, p.pages + 1) %}
+      {% if n == 1 or n == p.pages or (n - p.page)|abs <= 1 %}
+        <a class="page-btn {{ 'is-current' if n == p.page }}" href="{{ url_with(page=n) }}"
+           id="{{ prefix }}-pagination-page-{{ n }}" data-testid="{{ prefix }}-pagination-page-{{ n }}"
+           {% if n == p.page %}aria-current="page"{% endif %}>{{ n }}</a>
+      {% elif (n - p.page)|abs == 2 %}<span class="page-gap">…</span>{% endif %}
+    {% endfor %}
+    {% if p.page < p.pages %}
+      <a class="page-btn" href="{{ url_with(page=p.page + 1) }}" id="{{ prefix }}-pagination-next" data-testid="{{ prefix }}-pagination-next" aria-label="Página siguiente">{{ icon('chevron-right', 'icon-sm') }}</a>
+    {% else %}
+      <span class="page-btn is-disabled" id="{{ prefix }}-pagination-next" data-testid="{{ prefix }}-pagination-next" aria-disabled="true">{{ icon('chevron-right', 'icon-sm') }}</span>
+    {% endif %}
+  </nav>
+</div>
+{%- endmacro %}

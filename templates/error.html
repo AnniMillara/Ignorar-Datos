@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block page_id %}error{% endblock %}
+{% block heading %}Error {{ code }}{% endblock %}
+{% block content %}
+<section class="card p-10 text-center" data-testid="error-page" data-code="{{ code }}">
+  <span class="kpi-icon bg-red-50 text-red-600 mx-auto">{{ icon('alert', 'icon') }}</span>
+  <h2 class="mt-4 text-lg font-semibold text-gray-900">{{ message }}</h2>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-primary mt-6 inline-flex">Volver al inicio</a>
+</section>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, status_badge, days_label %}
+{% block title %}Contrato {{ c.id }}{% endblock %}
+{% block page_id %}contract-detail{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('contracts') }}" class="hover:text-emerald-700">Contratos y anexos</a> / {{ c.id }}{% endblock %}
+{% block heading %}Contrato {{ c.id }}{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center gap-3 mb-6">
+  <a href="{{ url_for('contracts') }}" class="btn btn-secondary btn-sm" data-testid="btn-back-contracts">{{ icon('arrow-left', 'icon-sm') }}Volver al listado</a>
+  {{ status_badge(c) }}
+  <span class="text-sm">{{ days_label(c) }}</span>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-3" data-testid="contract-detail" data-contract-id="{{ c.id }}" data-rut="{{ c.rut }}">
+  <section class="card lg:col-span-2">
+    <div class="card-head"><div><h2 class="card-title">Datos del contrato</h2><p class="card-sub">{{ c.tipo }} · {{ c.jornada }}</p></div></div>
+    <dl class="detail-grid">
+      <div><dt>N.º de contrato</dt><dd data-testid="detail-id">{{ c.id }}</dd></div>
+      <div><dt>Tipo de contrato</dt><dd data-testid="detail-tipo">{{ c.tipo }}</dd></div>
+      <div><dt>Fecha de inicio</dt><dd data-testid="detail-inicio">{{ c.fecha_inicio|fecha }}</dd></div>
+      <div><dt>Fecha de término</dt><dd data-testid="detail-termino">{{ c.fecha_termino|fecha if c.fecha_termino else 'Indefinido' }}</dd></div>
+      <div><dt>Jornada</dt><dd>{{ c.jornada }}</dd></div>
+      <div><dt>Estado</dt><dd data-testid="detail-estado">{{ c.estado }}</dd></div>
+      <div><dt>Sueldo base</dt><dd>{{ c.sueldo_base|clp }}</dd></div>
+      <div><dt>Líquido estimado</dt><dd>{{ pay.liquido|clp }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2 class="card-title">Colaborador</h2></div></div>
+    <div class="flex items-center gap-3 px-5">
+      <span class="avatar">{{ c.nombres[0] }}{{ c.apellidos[0] }}</span>
+      <div>
+        <div class="font-semibold text-gray-900" data-testid="detail-nombre">{{ c.nombre_completo }}</div>
+        <div class="text-sm text-muted font-mono" data-testid="detail-rut">{{ c.rut }}</div>
+      </div>
+    </div>
+    <dl class="detail-list">
+      <div><dt>Cargo</dt><dd>{{ c.cargo }}</dd></div>
+      <div><dt>Área</dt><dd>{{ c.area }}</dd></div>
+      <div><dt>Sede</dt><dd>{{ c.sede }}</dd></div>
+      <div><dt>Correo</dt><dd class="break-all">{{ c.email }}</dd></div>
+      <div><dt>Estado laboral</dt><dd>{{ c.estado_laboral }}</dd></div>
+      <div><dt>Previsión</dt><dd>AFP {{ c.afp }} · {{ c.salud }}</dd></div>
+    </dl>
+  </section>
+</div>
+
+<section class="card mt-6 overflow-hidden" data-testid="annexes">
+  <div class="card-head">
+    <div><h2 class="card-title">Anexos de contrato</h2><p class="card-sub">{{ c.anexos|length }} {{ 'anexo registrado' if c.anexos|length == 1 else 'anexos registrados' }}</p></div>
+  </div>
+  <div class="table-wrap">
+    <table class="table" data-testid="annexes-table">
+      <thead><tr><th>N.º anexo</th><th>Tipo</th><th>Fecha</th><th>Descripción</th></tr></thead>
+      <tbody>
+      {% for a in c.anexos|sort(attribute='fecha') %}
+        <tr data-testid="annex-row" data-annex-id="{{ a.id }}">
+          <td class="font-mono text-[13px]">{{ a.id }}</td>
+          <td><span class="chip">{{ icon('paperclip', 'icon-xs') }}{{ a.tipo }}</span></td>
+          <td class="whitespace-nowrap">{{ a.fecha|fecha }}</td>
+          <td>{{ a.descripcion }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">Este contrato no tiene anexos.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,1136 @@
+{
+  "_nota": "Datos 100 % ficticios para entrenamiento RPA. Los RUT tienen dígito verificador válido pero se generaron al azar. Las fechas son días relativos a hoy (offset): la aplicación las convierte en fechas reales al mostrarlas. termino_offset_dias = null significa contrato indefinido.",
+  "empresa": {
+    "razon_social": "Comercial Andes Demo SpA",
+    "rut": "76.543.210-3"
+  },
+  "trabajadores": [
+    {
+      "id": "EMP-001",
+      "rut": "14.839.316-8",
+      "nombres": "Javier Lucas",
+      "apellido_paterno": "Cárdenas",
+      "apellido_materno": "Paredes",
+      "email": "javier.cardenas@contractflow.example",
+      "cargo": "Jefe de Ventas",
+      "area": "Comercial",
+      "sede": "Santiago Centro",
+      "estado_laboral": "Activo",
+      "sueldo_base": 2054000,
+      "no_imponibles": 100000,
+      "afp": "PlanVital",
+      "salud": "Isapre",
+      "contrato": {
+        "id": "CTR-0001",
+        "tipo": "Indefinido",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -303,
+        "termino_offset_dias": null,
+        "estado_override": null,
+        "anexos": []
+      }
+    },
+    {
+      "id": "EMP-002",
+      "rut": "24.754.405-4",
+      "nombres": "Gabriel Tomás",
+      "apellido_paterno": "Aguilera",
+      "apellido_materno": "Fernández",
+      "email": "gabriel.aguilera@contractflow.example",
+      "cargo": "Encargado de Compras",
+      "area": "Administración",
+      "sede": "Concepción",
+      "estado_laboral": "Activo",
+      "sueldo_base": 1019000,
+      "no_imponibles": 100000,
+      "afp": "Modelo",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0002",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -365,
+        "termino_offset_dias": 0,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-002-1",
+            "tipo": "Cambio de cargo",
+            "fecha_offset_dias": -24,
+            "descripcion": "Se modifica el cargo y las funciones del trabajador."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-003",
+      "rut": "21.499.859-9",
+      "nombres": "Sofía Camila",
+      "apellido_paterno": "Pérez",
+      "apellido_materno": "Valenzuela",
+      "email": "sofia.perez@contractflow.example",
+      "cargo": "Ingeniero de Datos",
+      "area": "Tecnología",
+      "sede": "Quilicura",
+      "estado_laboral": "Desvinculado",
+      "sueldo_base": 2108000,
+      "no_imponibles": 80000,
+      "afp": "Modelo",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0003",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -320,
+        "termino_offset_dias": -50,
+        "estado_override": "Finiquitado",
+        "anexos": [
+          {
+            "id": "ANX-003-1",
+            "tipo": "Teletrabajo",
+            "fecha_offset_dias": -88,
+            "descripcion": "Se pacta modalidad híbrida de trabajo a distancia."
+          },
+          {
+            "id": "ANX-003-2",
+            "tipo": "Cambio de cargo",
+            "fecha_offset_dias": -293,
+            "descripcion": "Se modifica el cargo y las funciones del trabajador."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-004",
+      "rut": "24.633.794-2",
+      "nombres": "Cristian Bastián",
+      "apellido_paterno": "Gutiérrez",
+      "apellido_materno": "Ortiz",
+      "email": "cristian.gutierrez@contractflow.example",
+      "cargo": "Analista de Logística",
+      "area": "Operaciones",
+      "sede": "Valparaíso",
+      "estado_laboral": "Vacaciones",
+      "sueldo_base": 1064000,
+      "no_imponibles": 60000,
+      "afp": "Capital",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0004",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -116,
+        "termino_offset_dias": 4,
+        "estado_override": null,
+        "anexos": []
+      }
+    },
+    {
+      "id": "EMP-005",
+      "rut": "20.919.903-3",
+      "nombres": "Joaquín Gonzalo",
+      "apellido_paterno": "Carrasco",
+      "apellido_materno": "Torres",
+      "email": "joaquin.carrasco@contractflow.example",
+      "cargo": "Asistente Comercial",
+      "area": "Comercial",
+      "sede": "Antofagasta",
+      "estado_laboral": "Activo",
+      "sueldo_base": 735000,
+      "no_imponibles": 60000,
+      "afp": "PlanVital",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0005",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -118,
+        "termino_offset_dias": 2,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-005-1",
+            "tipo": "Cambio de cargo",
+            "fecha_offset_dias": -10,
+            "descripcion": "Se modifica el cargo y las funciones del trabajador."
+          },
+          {
+            "id": "ANX-005-2",
+            "tipo": "Teletrabajo",
+            "fecha_offset_dias": -20,
+            "descripcion": "Se pacta modalidad híbrida de trabajo a distancia."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-006",
+      "rut": "12.770.731-6",
+      "nombres": "Florencia Constanza",
+      "apellido_paterno": "Gallardo",
+      "apellido_materno": "Castillo",
+      "email": "florencia.gallardo@contractflow.example",
+      "cargo": "Asistente Comercial",
+      "area": "Comercial",
+      "sede": "Valparaíso",
+      "estado_laboral": "Activo",
+      "sueldo_base": 718000,
+      "no_imponibles": 60000,
+      "afp": "Capital",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0006",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -145,
+        "termino_offset_dias": -25,
+        "estado_override": null,
+        "anexos": []
+      }
+    },
+    {
+      "id": "EMP-007",
+      "rut": "18.052.102-K",
+      "nombres": "Benjamín Gabriel",
+      "apellido_paterno": "García",
+      "apellido_materno": "Rivera",
+      "email": "benjamin.garcia@contractflow.example",
+      "cargo": "Supervisor de Operaciones",
+      "area": "Operaciones",
+      "sede": "Quilicura",
+      "estado_laboral": "Activo",
+      "sueldo_base": 1486000,
+      "no_imponibles": 80000,
+      "afp": "PlanVital",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0007",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -118,
+        "termino_offset_dias": 261,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-007-1",
+            "tipo": "Cambio de cargo",
+            "fecha_offset_dias": -82,
+            "descripcion": "Se modifica el cargo y las funciones del trabajador."
+          },
+          {
+            "id": "ANX-007-2",
+            "tipo": "Teletrabajo",
+            "fecha_offset_dias": -29,
+            "descripcion": "Se pacta modalidad híbrida de trabajo a distancia."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-008",
+      "rut": "11.258.944-9",
+      "nombres": "Andrea Fernanda",
+      "apellido_paterno": "Pizarro",
+      "apellido_materno": "Reyes",
+      "email": "andrea.pizarro@contractflow.example",
+      "cargo": "Jefa de Turno",
+      "area": "Operaciones",
+      "sede": "Providencia",
+      "estado_laboral": "Activo",
+      "sueldo_base": 1350000,
+      "no_imponibles": 100000,
+      "afp": "PlanVital",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0008",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -270,
+        "termino_offset_dias": 0,
+        "estado_override": null,
+        "anexos": []
+      }
+    },
+    {
+      "id": "EMP-009",
+      "rut": "15.076.940-K",
+      "nombres": "Vicente Rodrigo",
+      "apellido_paterno": "Gutiérrez",
+      "apellido_materno": "Orellana",
+      "email": "vicente.gutierrez@contractflow.example",
+      "cargo": "Analista de Reclutamiento",
+      "area": "Personas",
+      "sede": "Valparaíso",
+      "estado_laboral": "Desvinculado",
+      "sueldo_base": 1080000,
+      "no_imponibles": 80000,
+      "afp": "Modelo",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0009",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -195,
+        "termino_offset_dias": -75,
+        "estado_override": "Finiquitado",
+        "anexos": [
+          {
+            "id": "ANX-009-1",
+            "tipo": "Teletrabajo",
+            "fecha_offset_dias": -86,
+            "descripcion": "Se pacta modalidad híbrida de trabajo a distancia."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-010",
+      "rut": "14.381.154-9",
+      "nombres": "Francisca Sofía",
+      "apellido_paterno": "López",
+      "apellido_materno": "Vásquez",
+      "email": "francisca.lopez@contractflow.example",
+      "cargo": "Desarrollador Full-Stack",
+      "area": "Tecnología",
+      "sede": "Santiago Centro",
+      "estado_laboral": "Activo",
+      "sueldo_base": 2055000,
+      "no_imponibles": 80000,
+      "afp": "Uno",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0010",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -248,
+        "termino_offset_dias": 22,
+        "estado_override": null,
+        "anexos": []
+      }
+    },
+    {
+      "id": "EMP-011",
+      "rut": "23.103.820-5",
+      "nombres": "Álvaro Felipe",
+      "apellido_paterno": "Núñez",
+      "apellido_materno": "Escobar",
+      "email": "alvaro.nunez@contractflow.example",
+      "cargo": "Key Account Manager",
+      "area": "Comercial",
+      "sede": "Providencia",
+      "estado_laboral": "Activo",
+      "sueldo_base": 1760000,
+      "no_imponibles": 60000,
+      "afp": "Provida",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0011",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -187,
+        "termino_offset_dias": 178,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-011-1",
+            "tipo": "Prórroga de plazo",
+            "fecha_offset_dias": -66,
+            "descripcion": "Se prorroga la vigencia del contrato a plazo fijo."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-012",
+      "rut": "15.143.699-4",
+      "nombres": "Ignacio Cristóbal",
+      "apellido_paterno": "Aravena",
+      "apellido_materno": "Riquelme",
+      "email": "ignacio.aravena@contractflow.example",
+      "cargo": "Asistente Administrativo",
+      "area": "Administración",
+      "sede": "Valparaíso",
+      "estado_laboral": "Activo",
+      "sueldo_base": 686000,
+      "no_imponibles": 80000,
+      "afp": "Modelo",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0012",
+        "tipo": "Indefinido",
+        "jornada": "Parcial (30 h)",
+        "inicio_offset_dias": -1488,
+        "termino_offset_dias": null,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-012-1",
+            "tipo": "Prórroga de plazo",
+            "fecha_offset_dias": -1450,
+            "descripcion": "Se prorroga la vigencia del contrato a plazo fijo."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-013",
+      "rut": "20.171.747-7",
+      "nombres": "Trinidad Francisca",
+      "apellido_paterno": "López",
+      "apellido_materno": "Escobar",
+      "email": "trinidad.lopez@contractflow.example",
+      "cargo": "Jefa de Personas",
+      "area": "Personas",
+      "sede": "Concepción",
+      "estado_laboral": "Licencia médica",
+      "sueldo_base": 2454000,
+      "no_imponibles": 80000,
+      "afp": "Modelo",
+      "salud": "Isapre",
+      "contrato": {
+        "id": "CTR-0013",
+        "tipo": "Indefinido",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -355,
+        "termino_offset_dias": null,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-013-1",
+            "tipo": "Cambio de cargo",
+            "fecha_offset_dias": -235,
+            "descripcion": "Se modifica el cargo y las funciones del trabajador."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-014",
+      "rut": "11.466.882-6",
+      "nombres": "Cristian Patricio",
+      "apellido_paterno": "Vergara",
+      "apellido_materno": "Molina",
+      "email": "cristian.vergara@contractflow.example",
+      "cargo": "Desarrollador Full-Stack",
+      "area": "Tecnología",
+      "sede": "Quilicura",
+      "estado_laboral": "Activo",
+      "sueldo_base": 1885000,
+      "no_imponibles": 80000,
+      "afp": "Habitat",
+      "salud": "Isapre",
+      "contrato": {
+        "id": "CTR-0014",
+        "tipo": "Indefinido",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -1553,
+        "termino_offset_dias": null,
+        "estado_override": null,
+        "anexos": []
+      }
+    },
+    {
+      "id": "EMP-015",
+      "rut": "22.607.751-0",
+      "nombres": "Esteban Gonzalo",
+      "apellido_paterno": "Escobar",
+      "apellido_materno": "Silva",
+      "email": "esteban.escobar@contractflow.example",
+      "cargo": "Contador General",
+      "area": "Finanzas",
+      "sede": "Providencia",
+      "estado_laboral": "Activo",
+      "sueldo_base": 1597000,
+      "no_imponibles": 80000,
+      "afp": "Modelo",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0015",
+        "tipo": "Indefinido",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -714,
+        "termino_offset_dias": null,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-015-1",
+            "tipo": "Cambio de jornada",
+            "fecha_offset_dias": -675,
+            "descripcion": "Se ajusta la jornada ordinaria a 42 horas semanales."
+          },
+          {
+            "id": "ANX-015-2",
+            "tipo": "Teletrabajo",
+            "fecha_offset_dias": -112,
+            "descripcion": "Se pacta modalidad híbrida de trabajo a distancia."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-016",
+      "rut": "10.976.760-3",
+      "nombres": "Pablo Vicente",
+      "apellido_paterno": "Gutiérrez",
+      "apellido_materno": "Poblete",
+      "email": "pablo.gutierrez@contractflow.example",
+      "cargo": "Jefe de Ventas",
+      "area": "Comercial",
+      "sede": "Providencia",
+      "estado_laboral": "Activo",
+      "sueldo_base": 2167000,
+      "no_imponibles": 100000,
+      "afp": "PlanVital",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0016",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -128,
+        "termino_offset_dias": -8,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-016-1",
+            "tipo": "Teletrabajo",
+            "fecha_offset_dias": -65,
+            "descripcion": "Se pacta modalidad híbrida de trabajo a distancia."
+          },
+          {
+            "id": "ANX-016-2",
+            "tipo": "Cambio de jornada",
+            "fecha_offset_dias": -78,
+            "descripcion": "Se ajusta la jornada ordinaria a 42 horas semanales."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-017",
+      "rut": "11.443.814-6",
+      "nombres": "Cristian Esteban",
+      "apellido_paterno": "Moya",
+      "apellido_materno": "Riquelme",
+      "email": "cristian.moya@contractflow.example",
+      "cargo": "Operario de Bodega",
+      "area": "Operaciones",
+      "sede": "Concepción",
+      "estado_laboral": "Licencia médica",
+      "sueldo_base": 633000,
+      "no_imponibles": 80000,
+      "afp": "Habitat",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0017",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -336,
+        "termino_offset_dias": 29,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-017-1",
+            "tipo": "Cambio de jornada",
+            "fecha_offset_dias": -207,
+            "descripcion": "Se ajusta la jornada ordinaria a 42 horas semanales."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-018",
+      "rut": "13.652.477-1",
+      "nombres": "Renata Amanda",
+      "apellido_paterno": "Toledo",
+      "apellido_materno": "Figueroa",
+      "email": "renata.toledo@contractflow.example",
+      "cargo": "Recepcionista",
+      "area": "Administración",
+      "sede": "Quilicura",
+      "estado_laboral": "Licencia médica",
+      "sueldo_base": 584000,
+      "no_imponibles": 80000,
+      "afp": "PlanVital",
+      "salud": "Isapre",
+      "contrato": {
+        "id": "CTR-0018",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -162,
+        "termino_offset_dias": 18,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-018-1",
+            "tipo": "Teletrabajo",
+            "fecha_offset_dias": -143,
+            "descripcion": "Se pacta modalidad híbrida de trabajo a distancia."
+          },
+          {
+            "id": "ANX-018-2",
+            "tipo": "Aumento de remuneración",
+            "fecha_offset_dias": -131,
+            "descripcion": "Se actualiza el sueldo base según evaluación de desempeño."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-019",
+      "rut": "24.757.472-7",
+      "nombres": "Cristóbal Benjamín",
+      "apellido_paterno": "Cáceres",
+      "apellido_materno": "Vásquez",
+      "email": "cristobal.caceres@contractflow.example",
+      "cargo": "Asistente Comercial",
+      "area": "Comercial",
+      "sede": "Santiago Centro",
+      "estado_laboral": "Licencia médica",
+      "sueldo_base": 725000,
+      "no_imponibles": 60000,
+      "afp": "Provida",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0019",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -260,
+        "termino_offset_dias": 10,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-019-1",
+            "tipo": "Aumento de remuneración",
+            "fecha_offset_dias": -3,
+            "descripcion": "Se actualiza el sueldo base según evaluación de desempeño."
+          },
+          {
+            "id": "ANX-019-2",
+            "tipo": "Cambio de cargo",
+            "fecha_offset_dias": -224,
+            "descripcion": "Se modifica el cargo y las funciones del trabajador."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-020",
+      "rut": "15.454.175-6",
+      "nombres": "Fernanda Carolina",
+      "apellido_paterno": "Castillo",
+      "apellido_materno": "Vergara",
+      "email": "fernanda.castillo@contractflow.example",
+      "cargo": "Asistente de Tesorería",
+      "area": "Finanzas",
+      "sede": "Providencia",
+      "estado_laboral": "Activo",
+      "sueldo_base": 757000,
+      "no_imponibles": 100000,
+      "afp": "PlanVital",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0020",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -92,
+        "termino_offset_dias": 282,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-020-1",
+            "tipo": "Cambio de jornada",
+            "fecha_offset_dias": -14,
+            "descripcion": "Se ajusta la jornada ordinaria a 42 horas semanales."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-021",
+      "rut": "21.702.193-6",
+      "nombres": "Rodrigo Benjamín",
+      "apellido_paterno": "Hernández",
+      "apellido_materno": "Vidal",
+      "email": "rodrigo.hernandez@contractflow.example",
+      "cargo": "Asistente Administrativo",
+      "area": "Administración",
+      "sede": "Quilicura",
+      "estado_laboral": "Activo",
+      "sueldo_base": 743000,
+      "no_imponibles": 80000,
+      "afp": "Capital",
+      "salud": "Isapre",
+      "contrato": {
+        "id": "CTR-0021",
+        "tipo": "Por obra o faena",
+        "jornada": "Parcial (30 h)",
+        "inicio_offset_dias": -163,
+        "termino_offset_dias": 17,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-021-1",
+            "tipo": "Cambio de cargo",
+            "fecha_offset_dias": -90,
+            "descripcion": "Se modifica el cargo y las funciones del trabajador."
+          },
+          {
+            "id": "ANX-021-2",
+            "tipo": "Aumento de remuneración",
+            "fecha_offset_dias": -126,
+            "descripcion": "Se actualiza el sueldo base según evaluación de desempeño."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-022",
+      "rut": "18.867.626-K",
+      "nombres": "Trinidad Francisca",
+      "apellido_paterno": "Vera",
+      "apellido_materno": "Navarro",
+      "email": "trinidad.vera@contractflow.example",
+      "cargo": "Analista QA",
+      "area": "Tecnología",
+      "sede": "Santiago Centro",
+      "estado_laboral": "Licencia médica",
+      "sueldo_base": 1397000,
+      "no_imponibles": 80000,
+      "afp": "Uno",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0022",
+        "tipo": "Indefinido",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -2067,
+        "termino_offset_dias": null,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-022-1",
+            "tipo": "Prórroga de plazo",
+            "fecha_offset_dias": -1775,
+            "descripcion": "Se prorroga la vigencia del contrato a plazo fijo."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-023",
+      "rut": "19.921.682-1",
+      "nombres": "Rodrigo Andrés",
+      "apellido_paterno": "Garrido",
+      "apellido_materno": "Aravena",
+      "email": "rodrigo.garrido@contractflow.example",
+      "cargo": "Jefe de Ventas",
+      "area": "Comercial",
+      "sede": "Concepción",
+      "estado_laboral": "Vacaciones",
+      "sueldo_base": 2021000,
+      "no_imponibles": 80000,
+      "afp": "Cuprum",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0023",
+        "tipo": "Por obra o faena",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -260,
+        "termino_offset_dias": 10,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-023-1",
+            "tipo": "Cambio de jornada",
+            "fecha_offset_dias": -146,
+            "descripcion": "Se ajusta la jornada ordinaria a 42 horas semanales."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-024",
+      "rut": "24.519.814-0",
+      "nombres": "Vicente Javier",
+      "apellido_paterno": "Herrera",
+      "apellido_materno": "Miranda",
+      "email": "vicente.herrera@contractflow.example",
+      "cargo": "Recepcionista",
+      "area": "Administración",
+      "sede": "Concepción",
+      "estado_laboral": "Activo",
+      "sueldo_base": 646000,
+      "no_imponibles": 60000,
+      "afp": "Habitat",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0024",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -146,
+        "termino_offset_dias": -26,
+        "estado_override": null,
+        "anexos": []
+      }
+    },
+    {
+      "id": "EMP-025",
+      "rut": "21.809.804-5",
+      "nombres": "Hernán Benjamín",
+      "apellido_paterno": "Bustos",
+      "apellido_materno": "Miranda",
+      "email": "hernan.bustos@contractflow.example",
+      "cargo": "Supervisor de Operaciones",
+      "area": "Operaciones",
+      "sede": "Antofagasta",
+      "estado_laboral": "Licencia médica",
+      "sueldo_base": 1525000,
+      "no_imponibles": 80000,
+      "afp": "Capital",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0025",
+        "tipo": "Indefinido",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -2226,
+        "termino_offset_dias": null,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-025-1",
+            "tipo": "Cambio de cargo",
+            "fecha_offset_dias": -1357,
+            "descripcion": "Se modifica el cargo y las funciones del trabajador."
+          },
+          {
+            "id": "ANX-025-2",
+            "tipo": "Teletrabajo",
+            "fecha_offset_dias": -774,
+            "descripcion": "Se pacta modalidad híbrida de trabajo a distancia."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-026",
+      "rut": "21.310.679-1",
+      "nombres": "Natalia Antonia",
+      "apellido_paterno": "Miranda",
+      "apellido_materno": "Toledo",
+      "email": "natalia.miranda@contractflow.example",
+      "cargo": "Ingeniero de Datos",
+      "area": "Tecnología",
+      "sede": "Antofagasta",
+      "estado_laboral": "Activo",
+      "sueldo_base": 2102000,
+      "no_imponibles": 80000,
+      "afp": "Habitat",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0026",
+        "tipo": "Indefinido",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -353,
+        "termino_offset_dias": null,
+        "estado_override": null,
+        "anexos": []
+      }
+    },
+    {
+      "id": "EMP-027",
+      "rut": "22.117.112-8",
+      "nombres": "Héctor Eduardo",
+      "apellido_paterno": "Morales",
+      "apellido_materno": "Escobar",
+      "email": "hector.morales@contractflow.example",
+      "cargo": "Analista de Remuneraciones",
+      "area": "Personas",
+      "sede": "Antofagasta",
+      "estado_laboral": "Activo",
+      "sueldo_base": 1207000,
+      "no_imponibles": 80000,
+      "afp": "Capital",
+      "salud": "Isapre",
+      "contrato": {
+        "id": "CTR-0027",
+        "tipo": "Por obra o faena",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -74,
+        "termino_offset_dias": 381,
+        "estado_override": null,
+        "anexos": []
+      }
+    },
+    {
+      "id": "EMP-028",
+      "rut": "17.538.640-8",
+      "nombres": "Vicente Cristóbal",
+      "apellido_paterno": "Díaz",
+      "apellido_materno": "Herrera",
+      "email": "vicente.diaz@contractflow.example",
+      "cargo": "Analista QA",
+      "area": "Tecnología",
+      "sede": "Quilicura",
+      "estado_laboral": "Activo",
+      "sueldo_base": 1428000,
+      "no_imponibles": 60000,
+      "afp": "Provida",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0028",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -173,
+        "termino_offset_dias": 7,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-028-1",
+            "tipo": "Teletrabajo",
+            "fecha_offset_dias": -98,
+            "descripcion": "Se pacta modalidad híbrida de trabajo a distancia."
+          },
+          {
+            "id": "ANX-028-2",
+            "tipo": "Teletrabajo",
+            "fecha_offset_dias": -80,
+            "descripcion": "Se pacta modalidad híbrida de trabajo a distancia."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-029",
+      "rut": "16.666.326-1",
+      "nombres": "Belén Natalia",
+      "apellido_paterno": "Saavedra",
+      "apellido_materno": "Pizarro",
+      "email": "belen.saavedra@contractflow.example",
+      "cargo": "Jefa de Ventas",
+      "area": "Comercial",
+      "sede": "Antofagasta",
+      "estado_laboral": "Vacaciones",
+      "sueldo_base": 1991000,
+      "no_imponibles": 100000,
+      "afp": "Provida",
+      "salud": "Isapre",
+      "contrato": {
+        "id": "CTR-0029",
+        "tipo": "Indefinido",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -421,
+        "termino_offset_dias": null,
+        "estado_override": null,
+        "anexos": []
+      }
+    },
+    {
+      "id": "EMP-030",
+      "rut": "19.265.137-9",
+      "nombres": "Martín Gabriel",
+      "apellido_paterno": "Rodríguez",
+      "apellido_materno": "Vidal",
+      "email": "martin.rodriguez@contractflow.example",
+      "cargo": "Recepcionista",
+      "area": "Administración",
+      "sede": "Quilicura",
+      "estado_laboral": "Licencia médica",
+      "sueldo_base": 599000,
+      "no_imponibles": 100000,
+      "afp": "PlanVital",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0030",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -111,
+        "termino_offset_dias": 9,
+        "estado_override": null,
+        "anexos": []
+      }
+    },
+    {
+      "id": "EMP-031",
+      "rut": "14.017.681-8",
+      "nombres": "Álvaro Benjamín",
+      "apellido_paterno": "Saavedra",
+      "apellido_materno": "Ramírez",
+      "email": "alvaro.saavedra@contractflow.example",
+      "cargo": "Conductor de Grúa Horquilla",
+      "area": "Operaciones",
+      "sede": "Concepción",
+      "estado_laboral": "Activo",
+      "sueldo_base": 727000,
+      "no_imponibles": 100000,
+      "afp": "Uno",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0031",
+        "tipo": "Indefinido",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -1065,
+        "termino_offset_dias": null,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-031-1",
+            "tipo": "Teletrabajo",
+            "fecha_offset_dias": -776,
+            "descripcion": "Se pacta modalidad híbrida de trabajo a distancia."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-032",
+      "rut": "22.726.263-K",
+      "nombres": "Gonzalo Tomás",
+      "apellido_paterno": "Bustos",
+      "apellido_materno": "Valenzuela",
+      "email": "gonzalo.bustos@contractflow.example",
+      "cargo": "Contador General",
+      "area": "Finanzas",
+      "sede": "Providencia",
+      "estado_laboral": "Activo",
+      "sueldo_base": 1766000,
+      "no_imponibles": 80000,
+      "afp": "PlanVital",
+      "salud": "Isapre",
+      "contrato": {
+        "id": "CTR-0032",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -144,
+        "termino_offset_dias": 36,
+        "estado_override": null,
+        "anexos": []
+      }
+    },
+    {
+      "id": "EMP-033",
+      "rut": "17.444.378-5",
+      "nombres": "Paula Javiera",
+      "apellido_paterno": "Gutiérrez",
+      "apellido_materno": "Valenzuela",
+      "email": "paula.gutierrez@contractflow.example",
+      "cargo": "Desarrollador Full-Stack",
+      "area": "Tecnología",
+      "sede": "Providencia",
+      "estado_laboral": "Activo",
+      "sueldo_base": 1891000,
+      "no_imponibles": 100000,
+      "afp": "PlanVital",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0033",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -350,
+        "termino_offset_dias": 15,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-033-1",
+            "tipo": "Aumento de remuneración",
+            "fecha_offset_dias": -174,
+            "descripcion": "Se actualiza el sueldo base según evaluación de desempeño."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-034",
+      "rut": "13.248.282-9",
+      "nombres": "Ignacia Natalia",
+      "apellido_paterno": "Miranda",
+      "apellido_materno": "Díaz",
+      "email": "ignacia.miranda@contractflow.example",
+      "cargo": "Desarrollador Full-Stack",
+      "area": "Tecnología",
+      "sede": "Providencia",
+      "estado_laboral": "Activo",
+      "sueldo_base": 1926000,
+      "no_imponibles": 100000,
+      "afp": "Uno",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0034",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -45,
+        "termino_offset_dias": 378,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-034-1",
+            "tipo": "Aumento de remuneración",
+            "fecha_offset_dias": -12,
+            "descripcion": "Se actualiza el sueldo base según evaluación de desempeño."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-035",
+      "rut": "19.878.746-9",
+      "nombres": "Belén Macarena",
+      "apellido_paterno": "Figueroa",
+      "apellido_materno": "Salazar",
+      "email": "belen.figueroa@contractflow.example",
+      "cargo": "Operario de Bodega",
+      "area": "Operaciones",
+      "sede": "Antofagasta",
+      "estado_laboral": "Activo",
+      "sueldo_base": 658000,
+      "no_imponibles": 80000,
+      "afp": "Cuprum",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0035",
+        "tipo": "Por obra o faena",
+        "jornada": "Parcial (30 h)",
+        "inicio_offset_dias": -60,
+        "termino_offset_dias": 30,
+        "estado_override": null,
+        "anexos": [
+          {
+            "id": "ANX-035-1",
+            "tipo": "Aumento de remuneración",
+            "fecha_offset_dias": -43,
+            "descripcion": "Se actualiza el sueldo base según evaluación de desempeño."
+          },
+          {
+            "id": "ANX-035-2",
+            "tipo": "Aumento de remuneración",
+            "fecha_offset_dias": -37,
+            "descripcion": "Se actualiza el sueldo base según evaluación de desempeño."
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMP-036",
+      "rut": "10.659.745-6",
+      "nombres": "Héctor Agustín",
+      "apellido_paterno": "Vega",
+      "apellido_materno": "Cárdenas",
+      "email": "hector.vega@contractflow.example",
+      "cargo": "Recepcionista",
+      "area": "Administración",
+      "sede": "Concepción",
+      "estado_laboral": "Activo",
+      "sueldo_base": 650000,
+      "no_imponibles": 60000,
+      "afp": "Habitat",
+      "salud": "Fonasa",
+      "contrato": {
+        "id": "CTR-0036",
+        "tipo": "Plazo fijo",
+        "jornada": "Completa (42 h)",
+        "inicio_offset_dias": -189,
+        "termino_offset_dias": 81,
+        "estado_override": null,
+        "anexos": []
+      }
+    }
+  ]
+}

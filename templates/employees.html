@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, sort_header, pagination_bar %}
+{% block title %}Colaboradores{% endblock %}
+{% block page_id %}employees{% endblock %}
+{% block breadcrumb %}Gestión / Colaboradores{% endblock %}
+{% block heading %}Colaboradores{% endblock %}
+{% block content %}
+<form method="get" action="{{ url_for('employees') }}" class="card filter-card" id="employees-filters" data-testid="employees-filters" role="search">
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="hidden" name="dir" value="{{ direction }}">
+  <input type="hidden" name="per_page" value="{{ pagination.per_page }}">
+  <div class="filter-top">
+    <label class="input-icon grow" for="employees-search">
+      {{ icon('search', 'icon-sm') }}
+      <input class="input" type="search" id="employees-search" name="q" value="{{ args.get('q', '') }}"
+             placeholder="Buscar por RUT, nombre, cargo o correo" data-testid="employees-search" autocomplete="off">
+    </label>
+    <select class="input sm:w-48" id="employees-filter-area" name="area" data-testid="employees-filter-area" aria-label="Área">
+      <option value="">Todas las áreas</option>
+      {% for a in areas %}<option value="{{ a }}" {{ 'selected' if args.get('area') == a }}>{{ a }}</option>{% endfor %}
+    </select>
+    <select class="input sm:w-48" id="employees-filter-estado" name="estado_laboral" data-testid="employees-filter-estado" aria-label="Estado laboral">
+      <option value="">Todos los estados</option>
+      {% for s in work_states %}<option value="{{ s }}" {{ 'selected' if args.get('estado_laboral') == s }}>{{ s }}</option>{% endfor %}
+    </select>
+    <div class="flex gap-2">
+      <button type="submit" class="btn btn-primary" id="employees-btn-search" data-testid="employees-btn-search">{{ icon('search', 'icon-sm') }}Buscar</button>
+      <a href="{{ url_for('employees') }}" class="btn btn-secondary" id="employees-btn-clear" data-testid="employees-btn-clear">Limpiar</a>
+    </div>
+  </div>
+</form>
+
+<section class="card mt-6 overflow-hidden" data-testid="employees-results">
+  <div class="card-head">
+    <div>
+      <h2 class="card-title">Nómina de colaboradores</h2>
+      <p class="card-sub" id="employees-results-count" data-testid="employees-results-count" data-count="{{ pagination.total }}">{{ pagination.total }} {{ 'resultado' if pagination.total == 1 else 'resultados' }}</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="table" id="employees-table" data-testid="employees-table">
+      <thead>
+        <tr>
+          {{ sort_header('rut', 'RUT', sort, direction, 'employees') }}
+          {{ sort_header('nombre', 'Colaborador', sort, direction, 'employees') }}
+          {{ sort_header('cargo', 'Cargo', sort, direction, 'employees') }}
+          {{ sort_header('area', 'Área', sort, direction, 'employees') }}
+          <th>Sede</th>
+          <th>Estado laboral</th>
+          <th class="text-right">Contrato</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in pagination.rows %}
+        <tr data-testid="employee-row" data-employee-id="{{ r.employee_id }}" data-rut="{{ r.rut }}">
+          <td class="whitespace-nowrap font-mono text-[13px]">{{ r.rut }}</td>
+          <td>
+            <div class="flex items-center gap-3">
+              <span class="avatar avatar-sm">{{ r.nombres[0] }}{{ r.apellidos[0] }}</span>
+              <div>
+                <div class="font-medium text-gray-900">{{ r.nombre_completo }}</div>
+                <div class="text-xs text-muted">{{ r.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ r.cargo }}</td>
+          <td>{{ r.area }}</td>
+          <td class="whitespace-nowrap">{{ r.sede }}</td>
+          <td><span class="badge badge-{{ {'Activo': 'verde', 'Vacaciones': 'azul', 'Licencia médica': 'naranja'}.get(r.estado_laboral, 'gris') }}"><span class="dot"></span>{{ r.estado_laboral }}</span></td>
+          <td class="text-right">
+            <a href="{{ url_for('contract_detail', contract_id=r.id) }}" class="btn btn-ghost btn-sm" data-testid="btn-employee-contract" data-contract-id="{{ r.id }}">{{ icon('contract', 'icon-sm') }}{{ r.id }}</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr data-testid="employees-empty"><td colspan="7" class="empty">No se encontraron colaboradores.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination_bar(pagination, 'employees', per_page_options) }}
+</section>
+{% endblock %}
