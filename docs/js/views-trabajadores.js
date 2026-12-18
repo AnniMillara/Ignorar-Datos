@@ -6,6 +6,10 @@
   function nav() { return HR.nav; }
 
   HR.workerExportCols = function () {
+    var cols = baseWorkerCols();
+    return HR.can("remuneraciones") ? cols : cols.filter(function (c) { return !/liquid/i.test(c.label); });
+  };
+  function baseWorkerCols() {
     function c(label, get, o) { return Object.assign({ label: label, get: get }, o || {}); }
     return [
       c("RUT", function (t) { return t.rut; }, { width: 14 }), c("Nombres", function (t) { return t.nombres; }, { width: 22 }),
@@ -21,7 +25,11 @@
       c("AFP", function (t) { return t.afp; }), c("Sistema de salud", function (t) { return t.salud; }), c("Plan de salud (UF)", function (t) { return t.plan_salud_uf; }, { type: "number" }),
       c("Sueldo base", function (t) { return t.sueldo_base; }, { type: "money", width: 14 }), c("Tipo de remuneración", function (t) { return t.tipo_remuneracion; }),
       c("Banco", function (t) { return t.banco; }, { width: 24 }), c("Tipo de cuenta", function (t) { return t.tipo_cuenta; }), c("N.º de cuenta", function (t) { return t.numero_cuenta; }, { width: 16 }),
-      c("Contrato vigente", function (t) { var k = Q.contratoActual(t.id); return k ? k.id : ""; }), c("Tipo de contrato", function (t) { var k = Q.contratoActual(t.id); return k ? k.tipo : ""; })
+      c("Contrato vigente", function (t) { var k = Q.contratoActual(t.id); return k ? k.id : ""; }), c("Tipo de contrato", function (t) { var k = Q.contratoActual(t.id); return k ? k.tipo : ""; }),
+      c("Estado del contrato", function (t) { var k = Q.contratoActual(t.id); return k ? Q.estadoContrato(k) : ""; }), c("Término del contrato", function (t) { var k = Q.contratoActual(t.id); return k ? k.fecha_termino : null; }, { type: "date", width: 14 }),
+      c("Contratos registrados", function (t) { return Q.contratosDe(t.id).length; }, { type: "int" }), c("Saldo de vacaciones (días)", function (t) { return Q.vacaciones(t).saldo; }, { type: "number" }),
+      c("Ausente hoy", function (t) { var a = Q.ausenciaEn(t.id); return a ? a.tipo + " hasta " + U.date(a.fecha_fin) : ""; }, { width: 26 }),
+      c("Último periodo liquidado", function (t) { var l = Q.ultimaLiquidacion(t.id); return l ? l.periodo : ""; }), c("Último líquido", function (t) { var l = Q.ultimaLiquidacion(t.id); return l ? HR.calc(l).liquido : null; }, { type: "money", width: 14 })
     ];
   };
 
@@ -72,7 +80,9 @@
     if (!t || !S.inScope(t.empresa_id)) return V.notFound();
     var tab = nav().route.params.get("tab") || "personal", canEdit = HR.can("trabajadores", "editar");
     var e = Q.empresa(t.empresa_id), contratos = Q.contratosDe(id), actual = Q.contratoActual(id), liqs = Q.liquidacionesDe(id), docs = Q.documentosDe(id);
-    var actions = (canEdit ? UI.btn("Editar ficha", { href: "#/trabajadores/" + id + "/editar", icon: "edit", id: "btn-editar-ficha" }) +
+    var ausencias = Q.ausenciasDe(id), vac = Q.vacaciones(t);
+    var actions = UI.btn("Exportar ficha completa", { kind: "excel", icon: "sheet", id: "btn-exportar-ficha", attrs: ' data-action="worker-export" data-id="' + id + '"' }) +
+      (canEdit ? UI.btn("Editar ficha", { href: "#/trabajadores/" + id + "/editar", icon: "edit", id: "btn-editar-ficha" }) +
         UI.btn("Cambiar estado", { icon: "refresh", id: "btn-cambiar-estado-trabajador", attrs: ' data-action="worker-state" data-id="' + id + '"' }) +
         UI.btn("Asignar empresa", { icon: "building", id: "btn-asignar-empresa", attrs: ' data-action="worker-company" data-id="' + id + '"' }) : "") +
       (HR.can("contratos", "editar") && e && e.estado === "Activa" ? UI.btn("Nuevo contrato", { href: nav().build("/contratos/nuevo", { trabajador: id }), kind: "primary", icon: "file-plus", id: "btn-nuevo-contrato-trabajador" }) : "");
@@ -82,9 +92,9 @@
         '<div style="min-width:0"><h2 data-testid="trabajador-nombre">' + esc(Q.nombre(t)) + '</h2><div style="color:var(--text-2);font-weight:500">' + esc(t.cargo) + " · " + (e ? '<a href="#/empresas/' + e.id + '" data-testid="trabajador-empresa">' + esc(e.razon_social) + "</a>" : "Sin empresa") + "</div>" +
         '<div class="profile-meta"><span class="mono" data-testid="trabajador-rut">' + esc(t.rut) + "</span><span>" + I("calendar", "ico-xs") + "Ingreso " + U.date(t.fecha_ingreso) + " · " + U.seniority(t.fecha_ingreso) + "</span><span>" + I("phone", "ico-xs") + esc(t.telefono) + "</span></div></div>" +
         '<div class="spacer"></div>' + UI.statusBadge(t.estado_laboral, "trabajador-estado") + "</div>" +
-      UI.tabs([["personal", "Datos personales", "user"], ["laboral", "Información laboral", "briefcase"], ["contratos", "Contratos", "contract", contratos.length],
-        ["remuneraciones", "Remuneraciones", "wallet", liqs.length], ["historial", "Historial", "history"], ["documentos", "Documentación", "folder", docs.length]], tab,
-        function (k) { return nav().build("/trabajadores/" + id, { tab: k }); }) + "</section>";
+      UI.tabs([["personal", "Datos personales", "user"], ["laboral", "Información laboral", "briefcase"], ["contratos", "Contratos y anexos", "contract", contratos.length],
+        ["remuneraciones", "Remuneraciones", "wallet", liqs.length], ["vacaciones", "Vacaciones y permisos", "calendar", ausencias.length], ["historial", "Historial", "history"], ["documentos", "Antecedentes", "folder", docs.length]], tab,
+        function (k) { return nav().build("/trabajadores/" + id, { tab: k }); }) + "</section>" + resumen(t, actual, liqs, vac, docs);
 
     var notice = "";
     if (!actual && t.estado_laboral !== "Inactivo") {
@@ -112,8 +122,12 @@
         return '<tr data-testid="fila-contrato-trabajador" data-id="' + c.id + '"><td><a class="mono" href="#/contratos/' + c.id + '">' + c.id + "</a></td><td>" + esc(Q.empresaCorta(c.empresa_id)) + "</td><td>" + esc(c.tipo) + "</td><td>" + esc(c.cargo) +
           "</td><td>" + U.date(c.fecha_inicio) + "</td><td>" + (c.fecha_termino ? U.date(c.fecha_termino) : "Indefinido") + '</td><td class="num">' + U.clp(c.sueldo) + '</td><td class="num">' + Q.anexosDe(c.id).length + "</td><td>" + UI.statusBadge(Q.estadoContrato(c)) + "</td></tr>";
       });
-      body = UI.card("Historial contractual", UI.simpleTable(["N.º", "Empresa", "Tipo", "Cargo", "Inicio", "Término", ["Sueldo", "num"], ["Anexos", "num"], "Estado"], crow, { testid: "tabla-contratos-trabajador", empty: "El trabajador no tiene contratos registrados." }),
-        { raw: true, sub: "Contratos actuales y anteriores", actions: HR.can("contratos", "editar") && e && e.estado === "Activa" ? UI.btn("Nuevo contrato", { href: nav().build("/contratos/nuevo", { trabajador: id }), sm: true, kind: "primary", icon: "file-plus" }) : "" });
+      body = contratoActualCard(t, actual) + UI.card("Historial contractual", UI.simpleTable(["N.º", "Empresa", "Tipo", "Cargo", "Inicio", "Término", ["Sueldo", "num"], ["Anexos", "num"], "Estado"], crow, { testid: "tabla-contratos-trabajador", empty: "El trabajador no tiene contratos registrados." }),
+        { raw: true, sub: "Contratos actuales y anteriores", testid: "panel-contratos-trabajador", actions: UI.btn("Ver en listado general", { href: nav().build("/contratos", { trabajador: id, vista: "consolidada" }), sm: true, icon: "layers", id: "btn-contratos-listado-general" }) +
+          (HR.can("contratos", "editar") && e && e.estado === "Activa" ? UI.btn("Nuevo contrato", { href: nav().build("/contratos/nuevo", { trabajador: id }), sm: true, kind: "primary", icon: "file-plus" }) : "") }) +
+        '<div style="margin-top:20px">' + anexosCard(contratos) + "</div>";
+    } else if (tab === "remuneraciones" && !HR.can("remuneraciones")) {
+      body = UI.card("Remuneraciones", UI.empty("Tu rol (" + S.user().rol + ") no tiene acceso a la información de remuneraciones.", "lock"));
     } else if (tab === "remuneraciones") {
       var lrow = liqs.map(function (l) {
         var r = HR.calc(l);
@@ -121,7 +135,10 @@
           '</td><td class="num"><strong>' + U.clp(r.liquido) + "</strong></td><td>" + UI.statusBadge(l.estado) + "</td></tr>";
       });
       body = UI.card("Liquidaciones de sueldo", UI.simpleTable(["N.º", "Periodo", "Empresa", ["Haberes", "num"], ["Descuentos", "num"], ["Líquido", "num"], "Estado"], lrow, { testid: "tabla-liquidaciones-trabajador", empty: "Sin liquidaciones registradas." }),
-        { raw: true, actions: HR.can("remuneraciones", "editar") && actual ? UI.btn("Registrar liquidación", { href: nav().build("/remuneraciones/nueva", { trabajador: id }), sm: true, kind: "primary", icon: "wallet" }) : "" });
+        { raw: true, testid: "panel-remuneraciones-trabajador", sub: HR.can("remuneraciones") ? '<a href="' + nav().build("/remuneraciones", { trabajador: id }) + '" id="link-remuneraciones-trabajador" data-testid="link-remuneraciones-trabajador">Ver en el módulo de Remuneraciones</a>' : "Liquidaciones asociadas a sus contratos",
+          actions: HR.can("remuneraciones", "editar") && contratos.length ? UI.btn("Registrar liquidación", { href: nav().build("/remuneraciones/nueva", { trabajador: id }), sm: true, kind: "primary", icon: "wallet" }) : "" });
+    } else if (tab === "vacaciones") {
+      body = vacacionesPanel(t, ausencias, vac, canEdit && !!actual);
     } else if (tab === "historial") {
       body = UI.card("Historial del trabajador", timeline(t), { testid: "panel-historial" });
     } else {
@@ -140,6 +157,109 @@
     return { html: head + notice + '<div style="margin-top:20px">' + body + "</div>", title: Q.nombreCorto(t) };
   };
 
+  // ---- Resumen central de la ficha (visible en todas las pestañas) ----------
+  function resumen(t, actual, liqs, vac, docs) {
+    function box(id, icon, k, v, d, href) {
+      return '<div class="sum" data-testid="resumen-' + id + '"><div class="k">' + I(icon, "ico-xs") + esc(k) + '</div><div class="v">' + v + '</div><div class="d">' + (d || "") + (href ? ' · <a href="' + href + '">Ver</a>' : "") + "</div></div>";
+    }
+    var id = t.id, aus = Q.ausenciaEn(id), pend = docs.filter(function (d) { return d.estado === "Pendiente"; }).length, ul = liqs[0];
+    var html = '<div class="sum-grid" data-testid="resumen-ficha">' +
+      box("contrato", "contract", "Contrato vigente", actual ? '<a href="#/contratos/' + actual.id + '" class="mono">' + actual.id + "</a> " + UI.badge(Q.estadoContrato(actual)) : '<span class="muted">Sin contrato</span>',
+        actual ? esc(actual.tipo) + " · " + U.clp(actual.sueldo) + " · " + (actual.fecha_termino ? "término " + U.date(actual.fecha_termino) : "indefinido") : "", nav().build("/trabajadores/" + id, { tab: "contratos" }));
+    if (HR.can("remuneraciones")) html += box("liquidacion", "wallet", "Última liquidación", ul ? U.clp(HR.calc(ul).liquido) : '<span class="muted">Sin liquidaciones</span>', ul ? U.period(ul.periodo) + " · " + esc(ul.estado) : "", nav().build("/trabajadores/" + id, { tab: "remuneraciones" }));
+    html += box("vacaciones", "calendar", "Saldo de vacaciones", String(vac.saldo).replace(".", ",") + " días", aus ? '<strong>Hoy: ' + esc(aus.tipo) + " hasta el " + U.date(aus.fecha_fin) + "</strong>" : vac.solicitados ? vac.solicitados + " días solicitados" : "Sin ausencias hoy", nav().build("/trabajadores/" + id, { tab: "vacaciones" })) +
+      box("antecedentes", "folder", "Antecedentes", pend ? pend + " pendiente" + (pend === 1 ? "" : "s") : "Al día", docs.length + " documentos registrados", nav().build("/trabajadores/" + id, { tab: "documentos" })) + "</div>";
+    return html;
+  }
+  function contratoActualCard(t, actual) {
+    if (!actual) return "";
+    var r = Q.registroContrato(actual);
+    return '<div style="margin-bottom:20px">' + UI.card("Contrato actual", UI.dl([["N.º", '<a class="mono" href="#/contratos/' + actual.id + '">' + actual.id + "</a>", "contrato-actual-numero"], ["Empresa", esc(r.razon_social) + ' <span class="muted mono">' + esc(r.rut_empresa) + "</span>"],
+      ["Tipo", esc(r.tipo_contrato)], ["Estado", UI.statusBadge(r.estado_contrato, "contrato-actual-estado")], ["Cargo", esc(r.cargo_contrato)], ["Área", esc(r.area_contrato)], ["Inicio", U.date(r.fecha_inicio)],
+      ["Término", r.fecha_termino ? U.date(r.fecha_termino) + (r.dias_para_termino != null && r.dias_para_termino >= 0 ? ' <span class="muted">(en ' + r.dias_para_termino + " días)</span>" : "") : "Indefinido"],
+      ["Jornada", esc(r.jornada) + " · " + r.horas_semanales + " h"], ["Sueldo pactado", U.clp(r.sueldo_pactado), "contrato-actual-sueldo"], ["Anexos", r.anexos_total + (r.anexos_pendientes ? " (" + r.anexos_pendientes + " pendiente)" : "")], ["Último periodo liquidado", r.ultima_liquidacion_periodo ? U.period(r.ultima_liquidacion_periodo) : "—"]]),
+      { testid: "panel-contrato-actual", actions: HR.can("contratos", "editar") ? UI.btn("Registrar anexo", { href: nav().build("/anexos/nuevo", { contrato: actual.id }), sm: true, icon: "clip", id: "btn-anexo-desde-ficha" }) : "" }) + "</div>";
+  }
+  function anexosCard(contratos) {
+    var rows = [];
+    contratos.forEach(function (c) {
+      Q.anexosDe(c.id).forEach(function (a) {
+        rows.push('<tr data-testid="fila-anexo-trabajador" data-id="' + a.id + '"><td class="mono">' + a.id + '</td><td><a class="mono" href="#/contratos/' + c.id + '">' + c.id + "</a></td><td>" + U.date(a.fecha_emision) + "</td><td>" + esc(a.tipo) + "</td><td>" + esc(a.descripcion) + "</td><td>" + UI.statusBadge(a.estado) + "</td></tr>");
+      });
+    });
+    return UI.card("Anexos de contrato", UI.simpleTable(["N.º", "Contrato", "Emisión", "Tipo de modificación", "Descripción", "Estado"], rows, { testid: "tabla-anexos-trabajador", empty: "No hay anexos registrados para sus contratos." }), { raw: true, testid: "panel-anexos-trabajador" });
+  }
+  function vacacionesPanel(t, ausencias, vac, canEdit) {
+    var kpis = '<div class="sum-grid" style="margin-top:0;margin-bottom:20px" data-testid="saldo-vacaciones">' +
+      '<div class="sum"><div class="k">Días ganados</div><div class="v" data-testid="vacaciones-ganados">' + String(vac.ganados).replace(".", ",") + '</div><div class="d">' + vac.meses + " meses desde el ingreso (1,25 por mes)</div></div>" +
+      '<div class="sum"><div class="k">Días tomados</div><div class="v" data-testid="vacaciones-tomados">' + vac.tomados + '</div><div class="d">Vacaciones aprobadas</div></div>' +
+      '<div class="sum"><div class="k">Saldo disponible</div><div class="v" data-testid="vacaciones-saldo">' + String(vac.saldo).replace(".", ",") + '</div><div class="d">' + (vac.solicitados ? vac.solicitados + " días en solicitudes pendientes" : "Sin solicitudes pendientes") + "</div></div></div>";
+    var rows = ausencias.map(function (a) {
+      var btns = "";
+      if (canEdit && a.estado === "Solicitada") btns = '<button type="button" class="btn btn-ghost btn-sm" data-action="absence-state" data-estado="Aprobada" data-id="' + a.id + '" data-testid="btn-aprobar-ausencia">' + I("check", "ico-sm") + "<span>Aprobar</span></button>" +
+        '<button type="button" class="btn btn-ghost btn-sm" data-action="absence-state" data-estado="Rechazada" data-id="' + a.id + '" data-testid="btn-rechazar-ausencia">Rechazar</button>';
+      if (canEdit && a.estado === "Aprobada" && a.fecha_fin >= U.today()) btns = '<button type="button" class="btn btn-ghost btn-sm" data-action="absence-state" data-estado="Anulada" data-id="' + a.id + '" data-testid="btn-anular-ausencia">Anular</button>';
+      return '<tr data-testid="fila-ausencia" data-id="' + a.id + '" data-tipo="' + esc(a.tipo) + '" data-estado="' + esc(a.estado) + '"><td class="mono">' + a.id + "</td><td>" + esc(a.tipo) + '</td><td class="nowrap">' + U.date(a.fecha_inicio) + '</td><td class="nowrap">' + U.date(a.fecha_fin) + '</td><td class="num">' + a.dias + "</td><td>" + esc(Q.empresaCorta(a.empresa_id)) + "</td><td>" + UI.statusBadge(a.estado) + '</td><td class="muted">' + esc(a.observacion || "") + '</td><td class="actions">' + btns + "</td></tr>";
+    });
+    return kpis + UI.card("Vacaciones, permisos y licencias", UI.simpleTable(["N.º", "Tipo", "Desde", "Hasta", ["Días hábiles", "num"], "Empresa", "Estado", "Observación", ""], rows, { testid: "tabla-ausencias", empty: "No hay vacaciones ni permisos registrados." }),
+      { raw: true, testid: "panel-vacaciones", sub: "Saldo referencial: 15 días hábiles por año, sin descontar feriados.", actions: canEdit ? UI.btn("Registrar vacaciones o permiso", { sm: true, kind: "primary", icon: "plus", id: "btn-registrar-ausencia", attrs: ' data-action="absence-add" data-id="' + t.id + '"' }) : "" });
+  }
+
+  A["absence-add"] = function (el) {
+    var t = Q.trabajador(el.getAttribute("data-id")), vac = Q.vacaciones(t), k = Q.contratoActual(t.id);
+    UI.modal({ title: "Registrar vacaciones o permiso", icon: "calendar", confirmText: "Registrar", wide: true,
+      body: "<p style=\"margin-top:0\">" + esc(Q.nombre(t)) + " · saldo de vacaciones: <strong>" + String(vac.saldo).replace(".", ",") + " días</strong></p>" +
+        '<div class="form-grid" style="margin-top:0">' + UI.fieldHtml({ name: "aus_tipo", label: "Tipo", type: "select", options: CAT.tiposAusencia, empty: false, required: true }) +
+        UI.fieldHtml({ name: "aus_estado", label: "Estado", type: "select", options: ["Aprobada", "Solicitada"], empty: false }) +
+        UI.fieldHtml({ name: "aus_desde", label: "Desde", type: "date", value: U.today(), required: true }) + UI.fieldHtml({ name: "aus_hasta", label: "Hasta", type: "date", value: U.today(), required: true }) +
+        UI.fieldHtml({ name: "aus_obs", label: "Observación", span: "all" }) + "</div>" + '<p class="help" id="aus-dias" data-testid="ausencia-dias" style="margin-top:10px"></p>',
+      onOpen: function (m) {
+        function upd() { var d = Q.diasHabiles(m.querySelector("#campo-aus_desde").value, m.querySelector("#campo-aus_hasta").value); m.querySelector("#aus-dias").textContent = d + " días hábiles" + (m.querySelector("#campo-aus_tipo").value === "Vacaciones" && d > vac.saldo ? " · supera el saldo disponible (quedará en negativo)" : ""); }
+        ["aus_desde", "aus_hasta", "aus_tipo"].forEach(function (n) { m.querySelector("#campo-" + n).addEventListener("change", upd); }); upd();
+      },
+      onConfirm: function (m) {
+        var v = { tipo: m.querySelector("#campo-aus_tipo").value, estado: m.querySelector("#campo-aus_estado").value, desde: m.querySelector("#campo-aus_desde").value, hasta: m.querySelector("#campo-aus_hasta").value, obs: m.querySelector("#campo-aus_obs").value.trim() };
+        if (!U.isIso(v.desde) || !U.isIso(v.hasta) || v.hasta < v.desde) { UI.toast("Revisa las fechas: «Hasta» no puede ser anterior a «Desde».", "error"); return false; }
+        if (!Q.diasHabiles(v.desde, v.hasta)) { UI.toast("El periodo no contiene días hábiles.", "error"); return false; }
+        var cruce = Q.ausenciasDe(t.id).filter(function (a) { return (a.estado === "Aprobada" || a.estado === "Solicitada") && a.fecha_inicio <= v.hasta && a.fecha_fin >= v.desde; })[0];
+        if (cruce) { UI.toast("Se cruza con " + cruce.id + " (" + cruce.tipo + " del " + U.date(cruce.fecha_inicio) + " al " + U.date(cruce.fecha_fin) + ").", "error"); return false; }
+        return v;
+      }
+    }).then(function (v) {
+      if (!v) return;
+      var a = db.insert("ausencias", { trabajador_id: t.id, empresa_id: k ? k.empresa_id : t.empresa_id, tipo: v.tipo, fecha_inicio: v.desde, fecha_fin: v.hasta, dias: Q.diasHabiles(v.desde, v.hasta), estado: v.estado, fecha_solicitud: U.today(), observacion: v.obs });
+      HR.log({ entidad: "ausencia", entidad_id: a.id, trabajador_id: t.id, empresa_id: a.empresa_id, accion: a.tipo + " registrada", detalle: U.date(a.fecha_inicio) + " al " + U.date(a.fecha_fin) + " · " + a.dias + " días hábiles (" + a.estado + ")" });
+      UI.toast(a.tipo + " registrada (" + a.dias + " días hábiles)."); nav().refresh();
+    });
+  };
+  A["absence-state"] = function (el) {
+    var a = db.get("ausencias", el.getAttribute("data-id")), estado = el.getAttribute("data-estado");
+    UI.confirm({ title: estado === "Aprobada" ? "Aprobar solicitud" : estado === "Rechazada" ? "Rechazar solicitud" : "Anular ausencia", tone: estado === "Aprobada" ? null : "danger", confirmText: "Confirmar",
+      body: "<p>" + esc(a.tipo) + " de " + esc(Q.nombreId(a.trabajador_id)) + " del " + U.date(a.fecha_inicio) + " al " + U.date(a.fecha_fin) + " (" + a.dias + " días hábiles) quedará como <strong>" + estado.toLowerCase() + "</strong>.</p>" }).then(function (ok) {
+      if (!ok) return;
+      db.update("ausencias", a.id, { estado: estado });
+      HR.log({ entidad: "ausencia", entidad_id: a.id, trabajador_id: a.trabajador_id, empresa_id: a.empresa_id, accion: a.tipo + " " + estado.toLowerCase(), detalle: a.id + " · " + U.date(a.fecha_inicio) + " al " + U.date(a.fecha_fin) });
+      UI.toast("Registro " + estado.toLowerCase() + "."); nav().refresh();
+    });
+  };
+  // Ficha completa en un solo archivo (una hoja por relación)
+  A["worker-export"] = function (el) {
+    var t = Q.trabajador(el.getAttribute("data-id")), f = Q.fichaCompleta(t);
+    function c(label, key, type) { return { label: label, type: type, get: function (r) { return r[key]; } }; }
+    var ficha = HR.workerExportCols().map(function (col) { return [col.label, col.get(t)]; });
+    ficha.push(["Saldo de vacaciones (días)", f.vacaciones.saldo]);
+    var sheets = [
+      { name: "Ficha", cols: [{ label: "Campo", get: function (r) { return r[0]; }, width: 28 }, { label: "Valor", get: function (r) { return r[1]; }, width: 44 }], rows: ficha },
+      { name: "Contratos", cols: UI.colsFromFields(HR.camposContrato()), rows: f.contratos },
+      { name: "Anexos", cols: [c("N.º anexo", "id"), c("N.º contrato", "contrato_id"), c("Fecha de emisión", "fecha_emision", "date"), c("Tipo", "tipo"), c("Descripción", "descripcion"), c("Estado", "estado")], rows: f.anexos }
+    ];
+    if (HR.can("remuneraciones")) sheets.push({ name: "Liquidaciones", cols: [c("N.º", "id"), c("Periodo", "periodo"), c("N.º contrato", "contrato_id"), c("ID empresa", "empresa_id"), c("Sueldo base", "sueldo_base", "money"), c("Total haberes", "total_haberes", "money"), c("Total descuentos", "total_descuentos", "money"), c("Líquido", "liquido", "money"), c("Estado", "estado"), c("Fecha de pago", "fecha_pago", "date")], rows: f.liquidaciones });
+    sheets.push({ name: "Vacaciones y permisos", cols: [c("N.º", "id"), c("Tipo", "tipo"), c("Desde", "fecha_inicio", "date"), c("Hasta", "fecha_fin", "date"), c("Días hábiles", "dias", "int"), c("Estado", "estado"), c("Observación", "observacion")], rows: f.ausencias });
+    sheets.push({ name: "Antecedentes", cols: [c("N.º", "id"), c("Documento", "nombre"), c("Tipo", "tipo"), c("Fecha", "fecha", "date"), c("Estado", "estado"), c("Observación", "observacion")], rows: f.documentos });
+    sheets.push({ name: "Historial", cols: [c("Fecha", "fecha"), c("Acción", "accion"), c("Detalle", "detalle"), c("Usuario", "usuario")], rows: f.historial });
+    UI.exportWorkbook("ficha_" + U.rutClean(t.rut), sheets, [["Trabajador", Q.nombre(t) + " · " + t.rut]], "Ficha de " + Q.nombre(t));
+  };
+
   function timeline(t) {
     var ev = [];
     if (t.fecha_ingreso) ev.push([t.fecha_ingreso, "user-plus", "tone-ok", "Ingreso a " + Q.empresaCorta(t.empresa_id), t.cargo]);
@@ -148,7 +268,8 @@
       if (c.finalizado) ev.push([c.fecha_finalizacion, "stop", "tone-neutral", "Término de contrato " + c.id, c.causal_termino || "Contrato finalizado"]);
       Q.anexosDe(c.id).forEach(function (a) { ev.push([a.fecha_emision, "clip", "tone-violet", "Anexo " + a.id + ": " + a.tipo, a.descripcion + " (" + a.estado + ")"]); });
     });
-    Q.liquidacionesDe(t.id).forEach(function (l) { if (l.estado === "Pagada") ev.push([l.fecha_pago || U.lastDayOfMonth(l.periodo), "wallet", "tone-ok", "Pago de remuneraciones " + U.period(l.periodo), "Líquido " + U.clp(HR.calc(l).liquido)]); });
+    Q.ausenciasDe(t.id).forEach(function (a) { if (a.estado === "Aprobada") ev.push([a.fecha_inicio, "calendar", "tone-info", a.tipo, U.date(a.fecha_inicio) + " al " + U.date(a.fecha_fin) + " · " + a.dias + " días hábiles"]); });
+    if (HR.can("remuneraciones")) Q.liquidacionesDe(t.id).forEach(function (l) { if (l.estado === "Pagada") ev.push([l.fecha_pago || U.lastDayOfMonth(l.periodo), "wallet", "tone-ok", "Pago de remuneraciones " + U.period(l.periodo), "Líquido " + U.clp(HR.calc(l).liquido)]); });
     Q.audit(function (a) { return a.trabajador_id === t.id || (a.entidad === "trabajador" && a.entidad_id === t.id); }).forEach(function (a) { ev.push([a.fecha.slice(0, 10), "history", "tone-warn", a.accion, a.detalle + " · por " + a.usuario, a.fecha]); });
     ev.sort(function (a, b) { var x = a[5] || a[0], y = b[5] || b[0]; return x < y ? 1 : x > y ? -1 : 0; });
     if (!ev.length) return UI.empty("Sin eventos registrados.", "history");
@@ -185,14 +306,49 @@
       UI.toast("Estado laboral actualizado a " + v.estado + "."); nav().refresh();
     });
   };
+  // Al cambiar de empresa, su equipo deja de reportarle (una jefatura debe ser de la misma empresa)
+  function soltarEquipo(t) {
+    db.all("trabajadores").filter(function (x) { return x.jefatura_id === t.id; }).forEach(function (x) {
+      db.update("trabajadores", x.id, { jefatura_id: null });
+      HR.log({ entidad: "trabajador", entidad_id: x.id, trabajador_id: x.id, empresa_id: x.empresa_id, accion: "Jefatura reiniciada", detalle: Q.nombre(t) + " cambió de empresa" });
+    });
+  }
   A["worker-company"] = function (el) {
     var t = Q.trabajador(el.getAttribute("data-id")), vig = Q.contratoActual(t.id);
+    var opts = S.companies().filter(function (e) { return e.estado === "Activa" && e.id !== t.empresa_id; }).map(function (e) { return [e.id, e.razon_social + " (" + e.rut + ")"]; });
     if (vig) {
-      UI.modal({ title: "No es posible reasignar la empresa", icon: "alert", tone: "warn", hideCancel: true, confirmText: "Entendido",
-        body: "<p>" + esc(Q.nombre(t)) + " tiene el contrato vigente <strong>" + vig.id + "</strong> con " + esc(Q.empresaNombre(vig.empresa_id)) + ".</p><p>Finaliza ese contrato (o cambia el estado del trabajador a Inactivo) antes de asignarlo a otra empresa.</p>" });
+      // Traspaso entre empresas: un contrato pertenece a una sola empresa, así que se finaliza el actual y se crea uno nuevo
+      if (!HR.can("contratos", "editar")) {
+        UI.modal({ title: "No es posible reasignar la empresa", icon: "alert", tone: "warn", hideCancel: true, confirmText: "Entendido",
+          body: "<p>" + esc(Q.nombre(t)) + " tiene el contrato vigente <strong>" + vig.id + "</strong>. Para cambiarlo de empresa se necesita permiso para gestionar contratos.</p>" });
+        return;
+      }
+      UI.modal({ title: "Traspasar a otra empresa", icon: "swap", confirmText: "Finalizar contrato y traspasar", wide: true,
+        body: '<div class="alert tone-warn" style="margin-bottom:14px">' + I("alert", "ico-sm") + "<div>" + esc(Q.nombre(t)) + " tiene el contrato vigente <strong>" + vig.id + "</strong> con " + esc(Q.empresaNombre(vig.empresa_id)) +
+          ". Cada contrato pertenece a una sola empresa: se finalizará y luego podrás crear el nuevo contrato en la empresa de destino. Sus liquidaciones y su historial se conservan.</div></div>" +
+          '<div class="form-grid" style="margin-top:0">' + UI.fieldHtml({ name: "empresa_destino", label: "Empresa de destino", type: "select", options: opts, required: true, span: "all" }) +
+          UI.fieldHtml({ name: "fecha_traspaso", label: "Último día en la empresa actual", type: "date", value: U.today(), required: true }) +
+          UI.fieldHtml({ name: "causal_traspaso", label: "Causal de término", type: "select", options: CAT.causales, value: CAT.causales[0], empty: false }) + "</div>" +
+          '<label class="check" style="margin-top:14px"><input type="checkbox" id="campo-crear_contrato" data-testid="campo-crear_contrato" checked> Crear el nuevo contrato a continuación</label>',
+        onConfirm: function (m) {
+          var v = { dest: m.querySelector("#campo-empresa_destino").value, fecha: m.querySelector("#campo-fecha_traspaso").value, causal: m.querySelector("#campo-causal_traspaso").value, crear: m.querySelector("#campo-crear_contrato").checked };
+          if (!v.dest) { UI.toast("Selecciona la empresa de destino.", "error"); return false; }
+          if (!U.isIso(v.fecha) || v.fecha < vig.fecha_inicio) { UI.toast("La fecha debe ser válida y posterior al inicio del contrato (" + U.date(vig.fecha_inicio) + ").", "error"); return false; }
+          return v;
+        }
+      }).then(function (v) {
+        if (!v) return;
+        var antes = t.empresa_id;
+        db.update("contratos", vig.id, { finalizado: true, fecha_finalizacion: v.fecha, causal_termino: v.causal });
+        HR.log({ entidad: "contrato", entidad_id: vig.id, trabajador_id: t.id, empresa_id: vig.empresa_id, accion: "Contrato finalizado", detalle: vig.id + " · " + v.causal + " (traspaso a " + Q.empresaCorta(v.dest) + ")" });
+        db.update("trabajadores", t.id, { empresa_id: v.dest, jefatura_id: null, estado_laboral: "En incorporación", fecha_ingreso: U.addDays(v.fecha, 1) });
+        soltarEquipo(t);
+        HR.log({ entidad: "trabajador", entidad_id: t.id, trabajador_id: t.id, empresa_id: v.dest, accion: "Traspaso de empresa", detalle: Q.empresaCorta(antes) + " → " + Q.empresaCorta(v.dest) + " desde el " + U.date(U.addDays(v.fecha, 1)) });
+        UI.toast("Contrato " + vig.id + " finalizado. " + Q.nombreCorto(t) + " pasa a " + Q.empresaNombre(v.dest) + ".");
+        nav().go(v.crear ? nav().build("/contratos/nuevo", { trabajador: t.id }) : "#/trabajadores/" + t.id + "?tab=contratos");
+      });
       return;
     }
-    var opts = S.companies().filter(function (e) { return e.estado === "Activa" && e.id !== t.empresa_id; }).map(function (e) { return [e.id, e.razon_social + " (" + e.rut + ")"]; });
     UI.modal({ title: "Asignar empresa", icon: "building", confirmText: "Asignar empresa",
       body: "<p style=\"margin-top:0\">Empresa actual: <strong>" + esc(Q.empresaNombre(t.empresa_id)) + "</strong></p>" + UI.fieldHtml({ name: "empresa_destino", label: "Nueva empresa", type: "select", options: opts, required: true }) +
         '<p class="help" style="margin-top:10px">La jefatura directa se reinicia. Después podrás crear su contrato en la nueva empresa.</p>',
@@ -201,9 +357,9 @@
       if (!dest) return;
       var antes = t.empresa_id;
       db.update("trabajadores", t.id, { empresa_id: dest, jefatura_id: null, estado_laboral: t.estado_laboral === "Inactivo" ? "En incorporación" : t.estado_laboral });
+      soltarEquipo(t);
       HR.log({ entidad: "trabajador", entidad_id: t.id, trabajador_id: t.id, empresa_id: dest, accion: "Empresa asignada", detalle: Q.empresaCorta(antes) + " → " + Q.empresaCorta(dest) });
       UI.toast("Trabajador asignado a " + Q.empresaNombre(dest) + ".");
-      if (!S.inScope(dest)) S.setCompany(dest);
       nav().go("#/trabajadores/" + t.id + "?tab=laboral");
     });
   };
@@ -235,6 +391,19 @@
   // =====================================================================
   // Formulario (agregar / editar)
   // =====================================================================
+  // Cambios de la ficha que afectan al contrato vigente -> anexo firmado (o null si no hay cambios contractuales)
+  function anexoDesdeFicha(c, v) {
+    var k = {}, txt = [];
+    if (v.cargo && v.cargo !== c.cargo) { k.nuevo_cargo = v.cargo; txt.push("cargo: " + c.cargo + " → " + v.cargo); }
+    if (v.area && v.area !== c.area) { k.nueva_area = v.area; txt.push("área: " + c.area + " → " + v.area); }
+    if (v.sueldo_base && +v.sueldo_base !== +c.sueldo) { k.nuevo_sueldo = +v.sueldo_base; txt.push("sueldo: " + U.clp(c.sueldo) + " → " + U.clp(v.sueldo_base)); }
+    if (v.tipo_jornada && v.tipo_jornada !== c.jornada) { k.nueva_jornada = v.tipo_jornada; txt.push("jornada: " + c.jornada + " → " + v.tipo_jornada); }
+    if (v.horas_semanales && +v.horas_semanales !== +c.horas_semanales) { k.nuevas_horas = +v.horas_semanales; txt.push("horas: " + c.horas_semanales + " → " + v.horas_semanales); }
+    if (!txt.length) return null;
+    var tipo = k.nuevo_cargo || k.nueva_area ? "Cambio de cargo" : k.nuevo_sueldo ? "Cambio de remuneración" : "Cambio de jornada";
+    return { contrato_id: c.id, trabajador_id: c.trabajador_id, fecha_emision: U.today(), tipo: tipo, descripcion: "Modificación registrada desde la ficha del trabajador (" + txt.join("; ") + ").", estado: "Firmado", cambios: k };
+  }
+
   V.trabajadorForm = function (id) {
     var t = id ? Q.trabajador(id) : null;
     if (id && (!t || !S.inScope(t.empresa_id))) return V.notFound();
@@ -275,6 +444,8 @@
     function datalist(id, key) { return '<datalist id="' + id + '">' + Q.distinct(all, key).map(function (v) { return '<option value="' + esc(v) + '">'; }).join("") + "</datalist>"; }
     var html = UI.pageHead({ crumbs: '<a href="#/inicio">Inicio</a> / <a href="#/trabajadores">Trabajadores</a> / ' + (t ? esc(Q.nombreCorto(t)) + " / Editar ficha" : "Agregar trabajador"),
       title: t ? "Editar ficha" : "Incorporar trabajador", sub: t ? esc(Q.nombre(t)) : "Completa la ficha personal, laboral, previsional y remuneracional." }) +
+      (t && Q.contratoActual(t.id) ? '<div class="alert tone-info" style="margin-bottom:16px" data-testid="aviso-anexo-automatico">' + I("info", "ico-sm") + "<span>Tiene el contrato vigente <strong>" + Q.contratoActual(t.id).id +
+        "</strong>. Si cambias cargo, área, sueldo, jornada u horas, se registrará automáticamente un anexo firmado y el contrato quedará actualizado.</span></div>" : "") +
       (!empresas.length ? '<div class="alert tone-warn">' + I("alert", "ico-sm") + "<span>No hay empresas activas disponibles. Registra o activa una empresa primero.</span></div>" :
         UI.form({ id: "form-trabajador", sections: sections, values: values, submitLabel: t ? "Guardar cambios" : "Incorporar trabajador", cancelHref: t ? "#/trabajadores/" + id : "#/trabajadores" })) +
       datalist("lista-cargos", "cargo") + datalist("lista-areas", "area") + datalist("lista-departamentos", "departamento") + datalist("lista-cc", "centro_costo");
@@ -301,9 +472,15 @@
           v.jefatura_id = v.jefatura_id || null;
           if (t) {
             var cambios = ["cargo", "area", "departamento", "sueldo_base", "estado_laboral", "tipo_jornada", "horas_semanales", "afp", "salud", "banco"].filter(function (k) { return v[k] !== undefined && String(v[k]) !== String(t[k]); });
+            var vigente = Q.contratoActual(id), anexo = vigente ? anexoDesdeFicha(vigente, v) : null;
             db.update("trabajadores", id, v);
             HR.log({ entidad: "trabajador", entidad_id: id, trabajador_id: id, empresa_id: t.empresa_id, accion: "Ficha actualizada", detalle: cambios.length ? "Campos modificados: " + cambios.join(", ") : "Datos de la ficha actualizados" });
-            UI.toast("Ficha actualizada."); nav().go("#/trabajadores/" + id);
+            if (anexo) {
+              var a = db.insert("anexos", anexo);
+              HR.aplicarAnexo(a);
+              HR.log({ entidad: "contrato", entidad_id: vigente.id, trabajador_id: id, empresa_id: vigente.empresa_id, accion: "Anexo registrado", detalle: a.id + " · " + a.tipo + " (generado al editar la ficha)" });
+            }
+            UI.toast(anexo ? "Ficha actualizada. Se registró el anexo " + a.id + " en el contrato " + vigente.id + "." : "Ficha actualizada."); nav().go("#/trabajadores/" + id);
           } else {
             var n = db.insert("trabajadores", v);
             HR.log({ entidad: "trabajador", entidad_id: n.id, trabajador_id: n.id, empresa_id: n.empresa_id, accion: "Trabajador incorporado", detalle: Q.nombre(n) + " · " + n.cargo + " · " + Q.empresaCorta(n.empresa_id) });

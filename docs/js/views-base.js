@@ -42,8 +42,8 @@
           if (res.error) { box.hidden = false; box.querySelector("span").textContent = res.error; this.clave.value = ""; this.clave.focus(); return; }
           var volver = HR.nav.route.params.get("volver");
           UI.toast("Bienvenido/a, " + res.user.nombre.split(" ")[0] + ".");
-          if (!S.canSeeAll()) { var only = S.companies()[0]; if (only) { S.setCompany(only.id); return HR.nav.go(volver ? "#" + volver : "#/inicio"); } }
-          HR.nav.go("#/seleccionar-empresa" + (volver ? "?volver=" + encodeURIComponent(volver) : ""));
+          // Se entra viendo todas las empresas a las que el usuario tiene acceso; el filtro por empresa es opcional
+          HR.nav.go(volver ? "#" + volver : "#/inicio");
         });
       }
     };
@@ -219,17 +219,38 @@
   V.buscar = function () {
     var q = (HR.nav.route.params.get("q") || "").trim(), n = U.norm(q), r = U.rutClean(q);
     function hit(text, rut) { return (n && U.norm(text).indexOf(n) >= 0) || (r.length >= 3 && rut && U.rutClean(rut).indexOf(r) >= 0); }
-    var trab = Q.scoped(db.all("trabajadores")).filter(function (t) { return hit(Q.nombre(t) + " " + t.cargo, t.rut); }).slice(0, 20);
+    // La búsqueda global recorre todo lo que el usuario tiene permiso de ver (no se limita a la empresa elegida arriba)
+    var trab = n || r.length >= 3 ? Q.accesible(db.all("trabajadores")).filter(function (t) { return hit(t.id + " " + Q.nombre(t) + " " + t.cargo + " " + t.email_personal, t.rut); }) : [];
     var emp = S.companies().filter(function (e) { return hit(e.razon_social + " " + e.nombre_fantasia, e.rut); });
-    var con = Q.scoped(db.all("contratos")).filter(function (c) { var t = Q.trabajador(c.trabajador_id); return hit(c.id + " " + Q.nombre(t), t && t.rut); }).slice(0, 20);
+    var con = Q.accesible(db.all("contratos")).filter(function (c) { var t = Q.trabajador(c.trabajador_id); return hit(c.id + " " + Q.nombre(t) + " " + Q.empresaCorta(c.empresa_id), t && t.rut); });
     var usu = HR.can("usuarios") ? db.all("usuarios").filter(function (x) { return hit(x.nombre + " " + x.username + " " + x.email, x.rut); }) : [];
     function group(title, icon, items, render) {
       return UI.card(title + " (" + items.length + ")", items.length ? '<div class="stack" style="gap:12px">' + items.map(render).join("") + "</div>" : '<span class="muted">Sin coincidencias.</span>', { testid: "resultados-" + U.norm(title) });
     }
-    var html = UI.pageHead({ crumbs: '<a href="#/inicio">Inicio</a> / Búsqueda', title: "Resultados para «" + q + "»", sub: "Búsqueda en trabajadores, empresas, contratos" + (HR.can("usuarios") ? " y usuarios" : "") + (S.company() ? " de " + esc(S.company().nombre_fantasia) : "") }) +
+    var detalle = trab.length <= 3;
+    function workerCard(t) {
+      var k = Q.contratoActual(t.id), cs = Q.contratosDe(t.id), nAnx = cs.reduce(function (s, c) { return s + Q.anexosDe(c.id).length; }, 0), vac = Q.vacaciones(t), aus = Q.ausenciaEn(t.id), ul = Q.ultimaLiquidacion(t.id);
+      function tab(key, label) { return '<a href="' + HR.nav.build("/trabajadores/" + t.id, { tab: key }) + '" data-testid="ir-' + key + '">' + label + "</a>"; }
+      var info = [
+        ["Empresa", '<a href="#/empresas/' + t.empresa_id + '">' + esc(Q.empresaNombre(t.empresa_id)) + "</a>"], ["Cargo", esc(t.cargo) + " · " + esc(t.area)],
+        ["Contrato vigente", k ? '<a class="mono" href="#/contratos/' + k.id + '">' + k.id + "</a> · " + esc(k.tipo) + " · " + UI.badge(Q.estadoContrato(k)) + (k.fecha_termino ? " · término " + U.date(k.fecha_termino) : "") : '<span class="muted">Sin contrato vigente</span>'],
+        ["Contratos y anexos", cs.length + " contrato" + (cs.length === 1 ? "" : "s") + " · " + nAnx + " anexo" + (nAnx === 1 ? "" : "s")],
+        HR.can("remuneraciones") ? ["Remuneraciones", Q.liquidacionesDe(t.id).length + " liquidaciones" + (ul ? " · última " + U.period(ul.periodo) + " (" + U.clp(HR.calc(ul).liquido) + ")" : "")] : null,
+        ["Vacaciones", String(vac.saldo).replace(".", ",") + " días de saldo" + (aus ? " · <strong>hoy: " + esc(aus.tipo) + "</strong>" : "")]
+      ];
+      var tabla = "";
+      if (detalle && cs.length) tabla = '<div style="margin-top:10px">' + UI.simpleTable(["Contrato", "Empresa", "Tipo", "Inicio", "Término", "Estado"], cs.map(function (c) {
+        return '<tr data-testid="fila-contrato-busqueda" data-id="' + c.id + '"><td><a class="mono" href="#/contratos/' + c.id + '">' + c.id + "</a></td><td>" + esc(Q.empresaCorta(c.empresa_id)) + "</td><td>" + esc(c.tipo) + "</td><td>" + U.date(c.fecha_inicio) + "</td><td>" + (c.fecha_termino ? U.date(c.fecha_termino) : "Indefinido") + "</td><td>" + UI.badge(Q.estadoContrato(c)) + "</td></tr>";
+      })) + "</div>";
+      return '<div class="search-worker" data-testid="resultado-trabajador" data-id="' + t.id + '" data-rut="' + esc(t.rut) + '"><div class="row">' + UI.person(t, { href: "#/trabajadores/" + t.id, sub: '<span class="mono">' + esc(t.rut) + "</span>" }) +
+        '<span class="spacer"></span>' + UI.badge(t.estado_laboral) + "</div>" + UI.dlRows(info) +
+        '<div class="row-wrap search-links">' + tab("personal", "Ficha") + tab("contratos", "Contratos y anexos") + (HR.can("remuneraciones") ? tab("remuneraciones", "Remuneraciones") : "") + tab("vacaciones", "Vacaciones y permisos") + tab("documentos", "Antecedentes") +
+        '<a href="' + HR.nav.build("/contratos", { trabajador: t.id, vista: "consolidada" }) + '">Listado general de contratos</a></div>' + tabla + "</div>";
+    }
+    var html = UI.pageHead({ crumbs: '<a href="#/inicio">Inicio</a> / Búsqueda', title: "Resultados para «" + q + "»", sub: "Búsqueda en trabajadores, empresas, contratos" + (HR.can("usuarios") ? " y usuarios" : "") + " de " + (S.canSeeAll() ? "todas las empresas" : esc(Q.empresaNombre(S.user().empresa_id))) }) +
+      '<div data-testid="resultados-trabajadores-panel" style="margin-bottom:20px">' + group("Trabajadores", "users", trab, workerCard) + "</div>" +
       '<div class="grid g-2">' +
-      group("Trabajadores", "users", trab, function (t) { return UI.person(t, { href: "#/trabajadores/" + t.id, sub: esc(t.rut) + " · " + esc(t.cargo) + " · " + esc(Q.empresaCorta(t.empresa_id)) }); }) +
-      group("Contratos", "contract", con, function (c) { var t = Q.trabajador(c.trabajador_id); return '<div class="row"><a href="#/contratos/' + c.id + '" class="mono">' + c.id + "</a><span>" + esc(Q.nombre(t)) + '</span><span class="spacer"></span>' + UI.badge(Q.estadoContrato(c)) + "</div>"; }) +
+      group("Contratos", "contract", con, function (c) { var t = Q.trabajador(c.trabajador_id); return '<div class="row" data-testid="resultado-contrato" data-id="' + c.id + '"><a href="#/contratos/' + c.id + '" class="mono">' + c.id + "</a><span>" + esc(Q.nombre(t)) + '</span><span class="muted">' + esc(Q.empresaCorta(c.empresa_id)) + '</span><span class="spacer"></span>' + UI.badge(Q.estadoContrato(c)) + "</div>"; }) +
       group("Empresas", "building", emp, function (e) { return '<div class="row">' + UI.coMark(e) + '<a href="#/empresas/' + e.id + '">' + esc(e.razon_social) + '</a><span class="muted">' + esc(e.rut) + "</span></div>"; }) +
       (HR.can("usuarios") ? group("Usuarios", "shield", usu, function (x) { return '<div class="row">' + UI.avatar(x.nombre, "sm", x.id) + '<a href="#/usuarios/' + x.id + '">' + esc(x.nombre) + '</a><span class="muted">' + esc(x.rol) + "</span></div>"; }) : "") +
       "</div>";

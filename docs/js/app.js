@@ -129,7 +129,7 @@
           '<div class="company-switch"><button type="button" class="company-btn" data-dd="dd-empresa" id="selector-empresa" data-testid="selector-empresa" aria-haspopup="menu" aria-expanded="false">' +
             UI.coMark(co) + '<span class="txt"><span class="name" data-testid="empresa-activa">' + esc(co ? co.nombre_fantasia : "Todas las empresas") + '</span><span class="sub">' + esc(co ? co.rut : companies.length + " razones sociales") + "</span></span>" + I("chev-d", "ico-sm") + "</button>" +
             '<div class="dropdown left" id="dd-empresa" role="menu" data-testid="menu-empresas-selector"><div class="dd-head">Cambiar de empresa</div>' + coItems +
-            '<div class="dd-sep"></div><a class="dd-item" href="#/seleccionar-empresa" data-testid="btn-ir-seleccion-empresa">' + I("swap", "ico-sm") + "<span>Ver todas en pantalla de selección</span></a></div></div>" +
+            '<div class="dd-sep"></div><a class="dd-item" href="#/seleccionar-empresa" data-testid="btn-ir-seleccion-empresa">' + I("swap", "ico-sm") + "<span>Resumen de empresas</span></a></div></div>" +
           '<form class="top-search" role="search" id="buscador-global" data-testid="buscador-global"><label for="buscar-global" class="sr-only">Buscar en la plataforma</label>' + I("search", "ico-sm") +
             '<input type="search" id="buscar-global" name="q" placeholder="Buscar trabajador, RUT, empresa o contrato…" data-testid="buscar-global" autocomplete="off" value="' + esc(nav.route.path === "/buscar" ? nav.route.params.get("q") || "" : "") + '"></form>' +
           '<div class="spacer"></div>' +
@@ -248,7 +248,9 @@
     var co = S.company();
     UI.toast(co ? "Ahora administras " + co.razon_social + "." : "Vista consolidada de todas las empresas.");
     var r = nav.route;
-    // Al cambiar de empresa se vuelve al listado del módulo actual (una ficha puede no pertenecer a la nueva empresa)
+    // "Ver todas las empresas" desde un listado conserva los filtros y la búsqueda actuales
+    if (el.getAttribute("data-keep")) return nav.go(nav.hrefWith({ pagina: null, empresa: null }));
+    // Al cambiar de empresa se vuelve al listado del módulo actual
     var base = "/" + (r.segs[0] || "inicio");
     if (["empresas", "usuarios", "trabajadores", "contratos", "anexos", "remuneraciones", "reportes", "configuracion", "perfil"].indexOf(r.segs[0]) < 0) base = "/inicio";
     nav.go(r.segs.length > 1 && r.segs[0] !== "reportes" ? "#" + base : nav.build(r.path, new URLSearchParams()));

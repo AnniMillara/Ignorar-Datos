@@ -114,13 +114,18 @@
   // Base de datos en el navegador (JSON iniciales + localStorage)
   // =====================================================================
   var DB_KEY = "nexo_rrhh_datos_v1";
-  var COLLECTIONS = ["empresas", "usuarios", "trabajadores", "contratos", "anexos", "liquidaciones", "documentos"];
-  var PREFIX = { empresas: ["EMP-", 3], usuarios: ["USR-", 3], trabajadores: ["TRB-", 4], contratos: ["CTR-", 4], anexos: ["ANX-", 4], liquidaciones: ["LIQ-", 4], documentos: ["DOC-", 4], auditoria: ["AUD-", 5] };
+  var COLLECTIONS = ["empresas", "usuarios", "trabajadores", "contratos", "anexos", "liquidaciones", "ausencias", "documentos"];
+  var OPTIONAL = ["ausencias"]; // colecciones agregadas después: se crean vacías en datos o respaldos antiguos
+  var PREFIX = { empresas: ["EMP-", 3], usuarios: ["USR-", 3], trabajadores: ["TRB-", 4], contratos: ["CTR-", 4], anexos: ["ANX-", 4], liquidaciones: ["LIQ-", 4], ausencias: ["AUS-", 4], documentos: ["DOC-", 4], auditoria: ["AUD-", 5] };
   var DATE_FIELDS = {
     empresas: ["fecha_registro"], usuarios: ["fecha_creacion"], trabajadores: ["fecha_ingreso"],
     contratos: ["fecha_inicio", "fecha_termino", "fecha_finalizacion"], anexos: ["fecha_emision"],
-    liquidaciones: ["fecha_pago"], documentos: ["fecha"]
+    liquidaciones: ["fecha_pago"], ausencias: ["fecha_inicio", "fecha_fin", "fecha_solicitud"], documentos: ["fecha"]
   };
+  function migrate(obj) {
+    if (obj && typeof obj === "object") OPTIONAL.forEach(function (c) { if (!Array.isArray(obj[c])) obj[c] = []; });
+    return obj;
+  }
   var db = (HR.db = { state: null, COLLECTIONS: COLLECTIONS });
 
   function fetchJson(name) {
@@ -168,7 +173,7 @@
   };
   db.init = function () {
     try {
-      var saved = JSON.parse(localStorage.getItem(DB_KEY));
+      var saved = migrate(JSON.parse(localStorage.getItem(DB_KEY)));
       if (saved && !db.validate(saved)) { db.state = saved; if (!saved.auditoria) saved.auditoria = []; return Promise.resolve(saved); }
     } catch (e) { /* datos corruptos: se vuelven a cargar los iniciales */ }
     return db.loadSeed().then(function (s) { db.state = s; db.save(); return s; });
@@ -179,6 +184,7 @@
   };
   db.reset = function () { return db.loadSeed().then(function (s) { db.state = s; db.save(); return s; }); };
   db.replace = function (obj) {
+    migrate(obj);
     var err = db.validate(obj);
     if (err) throw new Error(err);
     obj.auditoria = Array.isArray(obj.auditoria) ? obj.auditoria : [];
@@ -223,7 +229,8 @@
     var u = db.all("usuarios").filter(function (x) { return U.norm(x.email) === id || U.norm(x.username) === id; })[0];
     if (!u || u.password !== password) return { error: "Usuario o contraseña incorrectos." };
     if (u.estado !== "Activo") return { error: "La cuenta está desactivada. Contacta a un administrador." };
-    writeS({ usuario_id: u.id, empresa: null });
+    // Por defecto se ven todas las empresas a las que el usuario tiene acceso (el filtro por empresa es opcional)
+    writeS({ usuario_id: u.id, empresa: u.empresa_id || "todas" });
     u.ultimo_acceso = U.now(); db.save();
     return { user: u };
   };
@@ -239,7 +246,10 @@
   // null => todas las empresas
   session.companyId = function () { var s = readS(); if (!s || !s.empresa || s.empresa === "todas") return null; return s.empresa; };
   session.company = function () { var id = session.companyId(); return id ? db.get("empresas", id) : null; };
-  session.inScope = function (empresaId) { var c = session.companyId(); return !c || c === empresaId; };
+  // Permiso de acceso a los registros de una empresa (no depende de la empresa elegida en la barra superior).
+  // La empresa elegida arriba solo acota los listados (Q.scoped); las fichas siempre se pueden abrir si hay permiso.
+  session.canAccess = function (empresaId) { var u = session.user(); return !!u && (!u.empresa_id || u.empresa_id === empresaId); };
+  session.inScope = session.canAccess;
 
   // =====================================================================
   // Roles y permisos
@@ -292,7 +302,9 @@
     estadosAnexo: ["Firmado", "Pendiente de firma", "Anulado"],
     estadosLiquidacion: ["Pendiente", "Generada", "Pagada"],
     tiposDocumento: ["Identificación", "Previsión", "Salud", "Antecedentes", "Contractual", "Capacitación", "Otro"],
-    estadosDocumento: ["Recibido", "Pendiente"]
+    estadosDocumento: ["Recibido", "Pendiente"],
+    tiposAusencia: ["Vacaciones", "Permiso con goce de sueldo", "Permiso sin goce de sueldo", "Licencia médica"],
+    estadosAusencia: ["Solicitada", "Aprobada", "Rechazada", "Anulada"]
   };
 
   // =====================================================================
@@ -351,6 +363,117 @@
       ids[c.trabajador_id] = 1;
     });
     return Object.keys(ids).length;
+  };
+
+  // Registros a los que el usuario tiene acceso, sin importar la empresa elegida arriba (búsqueda global)
+  Q.accesible = function (list, key) { return list.filter(function (r) { return session.canAccess(r[key || "empresa_id"]); }); };
+
+  // ---- Vacaciones y permisos ---------------------------------------------
+  Q.ausenciasDe = function (tid) { return db.all("ausencias").filter(function (a) { return a.trabajador_id === tid; }).sort(function (a, b) { return a.fecha_inicio < b.fecha_inicio ? 1 : -1; }); };
+  // Días hábiles (lunes a viernes) entre dos fechas, ambas incluidas. No descuenta feriados (referencial).
+  Q.diasHabiles = function (desde, hasta) {
+    if (!U.isIso(desde) || !U.isIso(hasta) || hasta < desde) return 0;
+    var n = 0, a = U.toDays(desde), b = U.toDays(hasta);
+    for (var d = a; d <= b; d++) { var w = new Date(d * 86400000).getUTCDay(); if (w !== 0 && w !== 6) n++; }
+    return n;
+  };
+  // Saldo referencial: 15 días hábiles por año (1,25 por mes completo) desde la fecha de ingreso
+  Q.vacaciones = function (t) {
+    var meses = 0;
+    if (t && t.fecha_ingreso && t.fecha_ingreso <= U.today()) {
+      meses = U.monthDiff(U.today().slice(0, 7), t.fecha_ingreso.slice(0, 7));
+      if (+U.today().slice(8, 10) < +t.fecha_ingreso.slice(8, 10)) meses--;
+      meses = Math.max(0, meses);
+    }
+    var ganados = Math.round(meses * 1.25 * 100) / 100, tomados = 0, solicitados = 0;
+    Q.ausenciasDe(t ? t.id : "").forEach(function (a) {
+      if (a.tipo !== "Vacaciones" || (t.fecha_ingreso && a.fecha_inicio < t.fecha_ingreso)) return;
+      if (a.estado === "Aprobada") tomados += +a.dias || 0;
+      if (a.estado === "Solicitada") solicitados += +a.dias || 0;
+    });
+    return { meses: meses, ganados: ganados, tomados: tomados, solicitados: solicitados, saldo: Math.round((ganados - tomados) * 100) / 100 };
+  };
+  // Ausencia aprobada que cubre una fecha (por defecto hoy)
+  Q.ausenciaEn = function (tid, fecha) {
+    fecha = fecha || U.today();
+    return Q.ausenciasDe(tid).filter(function (a) { return a.estado === "Aprobada" && a.fecha_inicio <= fecha && a.fecha_fin >= fecha; })[0] || null;
+  };
+
+  // ---- Relaciones contrato / periodo -------------------------------------
+  // Contrato que tenía el trabajador durante un periodo AAAA-MM (el más reciente si hay varios)
+  Q.contratoEnPeriodo = function (tid, per) {
+    if (!/^\d{4}-\d{2}$/.test(per || "")) return null;
+    var ini = per + "-01", fin = U.lastDayOfMonth(per);
+    return Q.contratosDe(tid).filter(function (c) {
+      var hasta = c.finalizado ? c.fecha_finalizacion : c.fecha_termino;
+      return c.fecha_inicio <= fin && (!hasta || hasta >= ini);
+    }).sort(function (a, b) { return a.fecha_inicio < b.fecha_inicio ? 1 : -1; })[0] || null;
+  };
+  Q.ultimaLiquidacion = function (tid) { return Q.liquidacionesDe(tid)[0] || null; };
+
+  // Mantiene la ficha alineada con su contrato vigente (cargo, área, sueldo, jornada y horas)
+  HR.sincronizarFicha = function (contrato) {
+    if (!contrato || contrato.finalizado) return;
+    var actual = Q.contratoActual(contrato.trabajador_id);
+    if (!actual || actual.id !== contrato.id) return;
+    db.update("trabajadores", contrato.trabajador_id, { cargo: contrato.cargo, area: contrato.area, sueldo_base: contrato.sueldo, tipo_jornada: contrato.jornada, horas_semanales: contrato.horas_semanales });
+  };
+
+  // ---- Vista consolidada ---------------------------------------------------
+  // Un registro plano por contrato con todos sus datos asociados (trabajador, empresa, anexos y liquidaciones).
+  // Es la misma estructura que usan la vista consolidada, el Excel y el JSON consolidado.
+  HR.CAMPOS_CONTRATO = [
+    ["contrato_id", "N.º contrato"], ["estado_contrato", "Estado del contrato"], ["es_contrato_actual", "Contrato actual del trabajador"],
+    ["tipo_contrato", "Tipo de contrato"], ["fecha_inicio", "Fecha de inicio", "date"], ["fecha_termino", "Fecha de término", "date"],
+    ["dias_para_termino", "Días para el término", "int"], ["fecha_finalizacion", "Fecha de finalización", "date"], ["causal_termino", "Causal de término"],
+    ["cargo_contrato", "Cargo (contrato)"], ["area_contrato", "Área (contrato)"], ["jornada", "Jornada"], ["horas_semanales", "Horas semanales", "int"],
+    ["sueldo_pactado", "Sueldo pactado", "money"], ["anexos_total", "Anexos", "int"], ["anexos_pendientes", "Anexos pendientes de firma", "int"], ["ultimo_anexo", "Último anexo"],
+    ["trabajador_id", "ID trabajador"], ["rut_trabajador", "RUT trabajador"], ["nombre_trabajador", "Nombre del trabajador"],
+    ["estado_laboral", "Estado laboral"], ["cargo_actual", "Cargo actual (ficha)"], ["area_actual", "Área actual (ficha)"], ["departamento", "Departamento"],
+    ["centro_costo", "Centro de costo"], ["jefatura", "Jefatura directa"], ["fecha_ingreso", "Fecha de ingreso", "date"], ["email_personal", "Correo personal"],
+    ["telefono", "Teléfono"], ["afp", "AFP"], ["salud", "Salud"], ["sueldo_base_actual", "Sueldo base actual (ficha)", "money"], ["saldo_vacaciones", "Saldo de vacaciones (días)", "number"],
+    ["empresa_id", "ID empresa"], ["rut_empresa", "RUT empresa"], ["razon_social", "Razón social"], ["nombre_fantasia", "Nombre de fantasía"], ["estado_empresa", "Estado de la empresa"],
+    ["empresa_actual_trabajador", "Empresa actual del trabajador"],
+    ["liquidaciones_total", "Liquidaciones del contrato", "int"], ["ultima_liquidacion_periodo", "Último periodo liquidado"],
+    ["ultima_liquidacion_liquido", "Último líquido", "money"], ["ultima_liquidacion_estado", "Estado última liquidación"]
+  ];
+  Q.registroContrato = function (c) {
+    var t = Q.trabajador(c.trabajador_id) || {}, e = Q.empresa(c.empresa_id) || {}, jefe = Q.jefatura(t), est = Q.estadoContrato(c);
+    var anexos = Q.anexosDe(c.id), liqs = db.all("liquidaciones").filter(function (l) { return l.contrato_id === c.id; }).sort(function (a, b) { return a.periodo < b.periodo ? 1 : -1; });
+    var actual = Q.contratoActual(t.id), ul = liqs[0];
+    var r = {
+      contrato_id: c.id, estado_contrato: est, es_contrato_actual: !!(actual && actual.id === c.id) ? "Sí" : "No",
+      tipo_contrato: c.tipo, fecha_inicio: c.fecha_inicio, fecha_termino: c.fecha_termino || null, dias_para_termino: c.finalizado ? null : Q.diasTermino(c),
+      fecha_finalizacion: c.fecha_finalizacion || null, causal_termino: c.causal_termino || null,
+      cargo_contrato: c.cargo, area_contrato: c.area, jornada: c.jornada, horas_semanales: c.horas_semanales, sueldo_pactado: c.sueldo,
+      anexos_total: anexos.length, anexos_pendientes: anexos.filter(function (a) { return a.estado === "Pendiente de firma"; }).length,
+      ultimo_anexo: anexos[0] ? anexos[0].id + " · " + anexos[0].tipo + " (" + anexos[0].estado + ")" : null,
+      trabajador_id: t.id || c.trabajador_id, rut_trabajador: t.rut || null, nombre_trabajador: t.id ? Q.nombre(t) : null,
+      estado_laboral: t.estado_laboral || null, cargo_actual: t.cargo || null, area_actual: t.area || null, departamento: t.departamento || null,
+      centro_costo: t.centro_costo || null, jefatura: jefe ? Q.nombre(jefe) : null, fecha_ingreso: t.fecha_ingreso || null, email_personal: t.email_personal || null,
+      telefono: t.telefono || null, afp: t.afp || null, salud: t.salud || null, sueldo_base_actual: t.sueldo_base || null, saldo_vacaciones: t.id ? Q.vacaciones(t).saldo : null,
+      empresa_id: c.empresa_id, rut_empresa: e.rut || null, razon_social: e.razon_social || null, nombre_fantasia: e.nombre_fantasia || null, estado_empresa: e.estado || null,
+      empresa_actual_trabajador: t.empresa_id ? Q.empresaNombre(t.empresa_id) : null,
+      liquidaciones_total: liqs.length, ultima_liquidacion_periodo: ul ? ul.periodo : null, ultima_liquidacion_liquido: ul ? HR.calc(ul).liquido : null, ultima_liquidacion_estado: ul ? ul.estado : null
+    };
+    if (!HR.can("remuneraciones")) LIQ_KEYS.forEach(function (k) { delete r[k]; });
+    return r;
+  };
+  // Los datos de liquidaciones solo se entregan a perfiles con acceso a Remuneraciones
+  var LIQ_KEYS = ["liquidaciones_total", "ultima_liquidacion_periodo", "ultima_liquidacion_liquido", "ultima_liquidacion_estado"];
+  HR.camposContrato = function () {
+    return HR.can("remuneraciones") ? HR.CAMPOS_CONTRATO : HR.CAMPOS_CONTRATO.filter(function (f) { return LIQ_KEYS.indexOf(f[0]) < 0; });
+  };
+  // Ficha completa de un trabajador con todas sus relaciones
+  Q.fichaCompleta = function (t) {
+    return {
+      trabajador: t, empresa: Q.empresa(t.empresa_id), jefatura: Q.jefatura(t),
+      contrato_actual: Q.contratoActual(t.id), contratos: Q.contratosDe(t.id).map(Q.registroContrato),
+      anexos: Q.contratosDe(t.id).reduce(function (a, c) { return a.concat(Q.anexosDe(c.id)); }, []),
+      liquidaciones: Q.liquidacionesDe(t.id).map(function (l) { return Object.assign({}, l, HR.calc(l)); }),
+      vacaciones: Q.vacaciones(t), ausencias: Q.ausenciasDe(t.id), documentos: Q.documentosDe(t.id),
+      historial: Q.audit(function (a) { return a.trabajador_id === t.id; })
+    };
   };
 
   // =====================================================================

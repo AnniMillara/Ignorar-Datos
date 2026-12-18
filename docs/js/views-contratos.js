@@ -13,33 +13,36 @@
     return U.date(c.fecha_termino) + extra;
   }
 
-  HR.contractExportCols = function () {
-    function c(label, get, o) { return Object.assign({ label: label, get: get }, o || {}); }
-    return [
-      c("N.º contrato", function (k) { return k.id; }), c("Trabajador", function (k) { return Q.nombreId(k.trabajador_id); }, { width: 30 }),
-      c("RUT trabajador", function (k) { var t = Q.trabajador(k.trabajador_id); return t ? t.rut : ""; }, { width: 14 }),
-      c("Empresa", function (k) { return Q.empresaNombre(k.empresa_id); }, { width: 34 }), c("RUT empresa", function (k) { var e = Q.empresa(k.empresa_id); return e ? e.rut : ""; }, { width: 14 }),
-      c("Tipo de contrato", function (k) { return k.tipo; }, { width: 16 }), c("Cargo", function (k) { return k.cargo; }, { width: 28 }), c("Área", function (k) { return k.area; }, { width: 20 }),
-      c("Fecha de inicio", function (k) { return k.fecha_inicio; }, { type: "date", width: 14 }), c("Fecha de término", function (k) { return k.fecha_termino; }, { type: "date", width: 14 }),
-      c("Días para el término", function (k) { return k.finalizado ? null : Q.diasTermino(k); }, { type: "int" }),
-      c("Jornada", function (k) { return k.jornada; }), c("Horas semanales", function (k) { return k.horas_semanales; }, { type: "int" }),
-      c("Sueldo pactado", function (k) { return k.sueldo; }, { type: "money", width: 14 }), c("Estado", function (k) { return Q.estadoContrato(k); }),
-      c("Fecha de finalización", function (k) { return k.fecha_finalizacion; }, { type: "date", width: 16 }), c("Causal de término", function (k) { return k.causal_termino; }, { width: 40 }),
-      c("Anexos", function (k) { return Q.anexosDe(k.id).length; }, { type: "int" }), c("Observaciones", function (k) { return k.observaciones; }, { width: 30 })
-    ];
+  // Columnas de Excel = registro consolidado completo (misma estructura que la vista consolidada y el JSON)
+  HR.contractExportCols = function (reg) {
+    reg = reg || Q.registroContrato;
+    return HR.camposContrato().map(function (f) {
+      return { label: f[1], type: f[2] || "text", width: Math.max(12, Math.min(f[1].length + 2, 34)), get: function (c) { return reg(c)[f[0]]; } };
+    }).concat([{ label: "Observaciones", get: function (c) { return c.observaciones; }, width: 30 }]);
   };
 
   // =====================================================================
   // Listado de contratos
   // =====================================================================
+  // Listado general: todos los contratos de todas las empresas en una sola pantalla.
+  // El filtro por empresa es opcional; la empresa elegida arriba solo acota si el usuario la selecciona.
   V.contratos = function () {
+    var p = nav().route.params, vista = p.get("vista") === "consolidada" ? "consolidada" : "resumen";
     var rows = Q.scoped(db.all("contratos")), all = !S.companyId(), canEdit = HR.can("contratos", "editar");
+    var cache = {};
+    function reg(c) { return cache[c.id] || (cache[c.id] = Q.registroContrato(c)); }
+    function rutDe(c) { var t = Q.trabajador(c.trabajador_id); return t ? t.rut : ""; }
     var filters = [];
     if (all) filters.push({ name: "empresa", label: "Empresa", wide: true, all: "Todas", options: S.companies().map(function (e) { return [e.id, e.nombre_fantasia]; }), test: function (c, v) { return c.empresa_id === v; } });
+    filters.push({ name: "trabajador", type: "hidden", label: "Trabajador", chip: function (v) { return Q.nombreId(v); }, test: function (c, v) { return c.trabajador_id === v; } });
+    filters.push({ name: "rut", type: "text", label: "RUT trabajador", placeholder: "12.345.678-5", chip: function (v) { return v; },
+      test: function (c, v) { var q = U.rutClean(v); return !!q && U.rutClean(rutDe(c)).indexOf(q) >= 0; } });
     filters.push({ name: "tipo", label: "Tipo de contrato", options: CAT.tiposContrato, test: function (c, v) { return c.tipo === v; } });
     filters.push({ name: "estado", label: "Estado", options: CAT.estadosContrato, test: function (c, v) { return Q.estadoContrato(c) === v; } });
     filters.push({ name: "vence", label: "Término", all: "Cualquier fecha", options: [["30", "Próximos 30 días"], ["60", "Próximos 60 días"], ["90", "Próximos 90 días"], ["mes", "Este mes"]],
       test: function (c, v) { if (c.finalizado || !c.fecha_termino) return false; var d = Q.diasTermino(c); if (v === "mes") return c.fecha_termino.slice(0, 7) === U.currentPeriod(); return d >= 0 && d <= +v; } });
+    filters.push({ name: "vence_desde", type: "date", label: "Vence desde", test: function (c, v) { return !!c.fecha_termino && c.fecha_termino >= v; } });
+    filters.push({ name: "vence_hasta", type: "date", label: "Vence hasta", test: function (c, v) { return !!c.fecha_termino && c.fecha_termino <= v; } });
     var cols = [
       { key: "id", label: "N.º", sort: true, cls: "nowrap", render: function (c) { return '<a class="mono" href="#/contratos/' + c.id + '" data-testid="link-contrato">' + c.id + "</a>"; } },
       { key: "trabajador", label: "Trabajador", sort: function (c) { var t = Q.trabajador(c.trabajador_id); return t ? t.apellido_paterno + " " + t.nombres : ""; }, render: function (c) { var t = Q.trabajador(c.trabajador_id); return t ? UI.person(t, { href: "#/trabajadores/" + t.id, size: "sm" }) : "—"; } }
@@ -56,18 +59,54 @@
         return UI.btn("Ver", { href: "#/contratos/" + c.id, sm: true, kind: "ghost", icon: "eye", testid: "btn-ver-contrato" }) + (canEdit && !c.finalizado ? UI.btn("Editar", { href: "#/contratos/" + c.id + "/editar", sm: true, kind: "ghost", icon: "edit", testid: "btn-editar-contrato" }) : "");
       } }
     ]);
+    if (vista === "consolidada") {
+      function f(key, label, type, o) {
+        return Object.assign({ key: key, label: label, sort: function (c) { return reg(c)[key]; }, cls: type === "money" || type === "int" ? "num" : "",
+          render: function (c) { var v = reg(c)[key]; if (v == null || v === "") return '<span class="muted">—</span>'; return type === "money" ? U.clp(v) : type === "date" ? U.date(v) : esc(v); } }, o || {});
+      }
+      cols = [
+        f("contrato_id", "N.º", "", { render: function (c) { return '<a class="mono" href="#/contratos/' + c.id + '" data-testid="link-contrato">' + c.id + "</a>"; } }),
+        f("estado_contrato", "Estado", "", { render: function (c) { return UI.statusBadge(reg(c).estado_contrato); } }),
+        f("nombre_trabajador", "Trabajador", "", { render: function (c) { return '<a href="#/trabajadores/' + c.trabajador_id + '">' + esc(reg(c).nombre_trabajador) + "</a>"; } }),
+        f("rut_trabajador", "RUT trabajador"), f("estado_laboral", "Estado laboral"),
+        f("razon_social", "Empresa", "", { render: function (c) { return '<a href="#/empresas/' + c.empresa_id + '">' + esc(reg(c).razon_social) + "</a>"; } }),
+        f("rut_empresa", "RUT empresa"), f("tipo_contrato", "Tipo"), f("cargo_contrato", "Cargo"), f("area_contrato", "Área"),
+        f("fecha_inicio", "Inicio", "date"), f("fecha_termino", "Término", "date"), f("dias_para_termino", "Días al término", "int"),
+        f("jornada", "Jornada"), f("horas_semanales", "Horas", "int"), f("sueldo_pactado", "Sueldo pactado", "money"),
+        f("anexos_total", "Anexos", "int"), f("ultima_liquidacion_periodo", "Último periodo"), f("ultima_liquidacion_liquido", "Último líquido", "money"),
+        f("es_contrato_actual", "Actual")
+      ];
+      if (!HR.can("remuneraciones")) cols = cols.filter(function (x) { return !/^ultima_liquidacion/.test(x.key); });
+    }
+    var toggle = '<div class="seg-toggle" role="tablist" data-testid="vista-contratos">' +
+      '<a href="' + nav().hrefWith({ vista: null, por_pagina: null, pagina: null }) + '" class="' + (vista === "resumen" ? "on" : "") + '" id="vista-resumen" data-testid="vista-resumen" aria-selected="' + (vista === "resumen") + '">' + I("menu", "ico-sm") + "Vista resumida</a>" +
+      '<a href="' + nav().hrefWith({ vista: "consolidada", por_pagina: null, pagina: null }) + '" class="' + (vista === "consolidada" ? "on" : "") + '" id="vista-consolidada" data-testid="vista-consolidada" aria-selected="' + (vista === "consolidada") + '">' + I("layers", "ico-sm") + "Vista consolidada</a></div>";
     var html = UI.pageHead({
       crumbs: '<a href="#/inicio">Inicio</a> / Contratos', title: "Contratos",
-      sub: "El estado se calcula automáticamente según las fechas: «Por vencer» indica término dentro de los próximos 30 días.",
-      actions: UI.btn("Ver anexos", { href: "#/anexos", icon: "clip", id: "btn-ver-anexos" }) + (canEdit ? UI.btn("Nuevo contrato", { href: "#/contratos/nuevo", kind: "primary", icon: "file-plus", id: "btn-nuevo-contrato" }) : "")
+      sub: "Listado general de los contratos de todas las empresas. El estado se calcula según las fechas: «Por vencer» indica término dentro de los próximos 30 días.",
+      actions: toggle + UI.btn("Ver anexos", { href: "#/anexos", icon: "clip", id: "btn-ver-anexos" }) + (canEdit ? UI.btn("Nuevo contrato", { href: "#/contratos/nuevo", kind: "primary", icon: "file-plus", id: "btn-nuevo-contrato" }) : "")
     }) + UI.list({
-      id: "contratos", rowName: "contrato", rows: rows, params: nav().route.params, unit: ["contrato", "contratos"],
-      search: { placeholder: "Buscar por trabajador, RUT o N.º de contrato", fn: function (c) { return c.id + " " + Q.nombreId(c.trabajador_id) + " " + c.cargo; }, rut: function (c) { var t = Q.trabajador(c.trabajador_id); return t ? t.rut : ""; } },
-      filters: filters, defaultSort: "fecha_inicio", defaultDir: "desc", columns: cols,
-      rowAttrs: function (c) { return 'data-estado="' + esc(Q.estadoContrato(c)) + '" data-tipo="' + esc(c.tipo) + '"'; },
-      exportName: "contratos", exportSheet: "Contratos", exportCols: HR.contractExportCols()
-    });
+      id: "contratos", rowName: "contrato", rows: rows, params: p, unit: ["contrato", "contratos"],
+      search: { placeholder: "Buscar por trabajador, RUT, N.º de contrato o cargo", fn: function (c) { return c.id + " " + Q.nombreId(c.trabajador_id) + " " + c.cargo + " " + Q.empresaCorta(c.empresa_id); }, rut: rutDe },
+      filters: filters, defaultSort: "fecha_inicio", defaultDir: "desc", columns: cols, perPage: vista === "consolidada" ? "todos" : 10,
+      rowAttrs: function (c) {
+        var t = Q.trabajador(c.trabajador_id) || {}, e = Q.empresa(c.empresa_id) || {};
+        return 'data-estado="' + esc(Q.estadoContrato(c)) + '" data-tipo="' + esc(c.tipo) + '" data-trabajador-id="' + esc(c.trabajador_id) + '" data-rut="' + esc(t.rut || "") +
+          '" data-empresa-id="' + esc(c.empresa_id) + '" data-rut-empresa="' + esc(e.rut || "") + '" data-inicio="' + esc(c.fecha_inicio) + '" data-termino="' + esc(c.fecha_termino || "") + '"';
+      },
+      dataJson: reg,
+      exportName: vista === "consolidada" ? "contratos_consolidado" : "contratos", exportSheet: "Contratos", exportCols: HR.contractExportCols(reg)
+    }).replace('<span id="total-resultados"', '<span class="row" style="gap:8px">' + UI.btn("Descargar JSON consolidado", { sm: true, kind: "ghost", icon: "json", id: "btn-exportar-json-consolidado", attrs: ' data-action="export-contracts-json"' }) + '</span><span id="total-resultados"');
+    if (vista === "consolidada") html = html.replace('class="table" id="tabla-contratos"', 'class="table dense" id="tabla-contratos"');
     return { html: html, title: "Contratos" };
+  };
+
+  A["export-contracts-json"] = function () {
+    var l = UI._lists.contratos; if (!l) return;
+    var out = { plataforma: "Nexo RR. HH. (datos ficticios)", generado: U.now(), empresa: S.company() ? S.company().razon_social : "Todas las empresas", total: l.rows.length, campos: HR.camposContrato().map(function (f) { return { clave: f[0], etiqueta: f[1] }; }), contratos: l.rows.map(Q.registroContrato) };
+    var name = "contratos_consolidado_" + U.stamp() + ".json";
+    UI.downloadText(JSON.stringify(out, null, 2), name);
+    UI.toast("Archivo «" + name + "» descargado.");
   };
 
   // =====================================================================
@@ -135,17 +174,19 @@
 
   // Aplica al contrato (y a la ficha del trabajador) los cambios de un anexo firmado
   function aplicarAnexo(a) {
-    var c = db.get("contratos", a.contrato_id), k = a.cambios || {}, pc = {}, pt = {};
+    var c = db.get("contratos", a.contrato_id), k = a.cambios || {}, pc = {};
     if (!c) return;
     if (k.nueva_fecha_termino) pc.fecha_termino = k.nueva_fecha_termino;
-    if (k.nuevo_sueldo) { pc.sueldo = k.nuevo_sueldo; pt.sueldo_base = k.nuevo_sueldo; }
-    if (k.nuevas_horas) { pc.horas_semanales = k.nuevas_horas; pt.horas_semanales = k.nuevas_horas; }
-    if (k.nueva_jornada) { pc.jornada = k.nueva_jornada; pt.tipo_jornada = k.nueva_jornada; }
-    if (k.nuevo_cargo) { pc.cargo = k.nuevo_cargo; pt.cargo = k.nuevo_cargo; }
-    if (a.tipo === "Teletrabajo") pt.modalidad = "Teletrabajo";
+    if (k.nuevo_sueldo) pc.sueldo = k.nuevo_sueldo;
+    if (k.nuevas_horas) pc.horas_semanales = k.nuevas_horas;
+    if (k.nueva_jornada) pc.jornada = k.nueva_jornada;
+    if (k.nuevo_cargo) pc.cargo = k.nuevo_cargo;
+    if (k.nueva_area) pc.area = k.nueva_area;
     if (Object.keys(pc).length) db.update("contratos", c.id, pc);
-    if (Object.keys(pt).length) db.update("trabajadores", c.trabajador_id, pt);
+    HR.sincronizarFicha(db.get("contratos", c.id));
+    if (a.tipo === "Teletrabajo") db.update("trabajadores", c.trabajador_id, { modalidad: "Remota" });
   }
+  HR.aplicarAnexo = aplicarAnexo;
 
   A["annex-sign"] = function (el) {
     var a = db.get("anexos", el.getAttribute("data-id"));
@@ -269,14 +310,14 @@
           if (Object.keys(err).length) return UI.toast("Revisa los campos marcados.", "error");
           if (c) {
             db.update("contratos", id, v);
+            HR.sincronizarFicha(db.get("contratos", id)); // la ficha refleja siempre el contrato vigente
             HR.log({ entidad: "contrato", entidad_id: id, trabajador_id: c.trabajador_id, empresa_id: c.empresa_id, accion: "Contrato modificado", detalle: id + " · " + v.tipo + " · " + U.clp(v.sueldo) });
             UI.toast("Contrato actualizado."); nav().go("#/contratos/" + id);
           } else {
             v.empresa_id = t.empresa_id; v.finalizado = false; v.fecha_finalizacion = null; v.causal_termino = null;
             var n = db.insert("contratos", v);
-            var patch = { cargo: v.cargo, area: v.area, sueldo_base: v.sueldo, tipo_jornada: v.jornada, horas_semanales: v.horas_semanales };
-            if (t.estado_laboral === "En incorporación" && v.fecha_inicio <= U.today()) patch.estado_laboral = "Activo";
-            db.update("trabajadores", t.id, patch);
+            HR.sincronizarFicha(n);
+            if (t.estado_laboral === "En incorporación" && v.fecha_inicio <= U.today()) db.update("trabajadores", t.id, { estado_laboral: "Activo" });
             HR.log({ entidad: "contrato", entidad_id: n.id, trabajador_id: t.id, empresa_id: n.empresa_id, accion: "Contrato creado", detalle: n.id + " · " + n.tipo + " · " + Q.empresaCorta(n.empresa_id) });
             UI.toast("Contrato " + n.id + " creado."); nav().go("#/contratos/" + n.id);
           }

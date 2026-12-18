@@ -378,3 +378,22 @@ a.kpi:hover { border-color: var(--brand-200); box-shadow: var(--shadow); }
 .hbar-bar { display: block; height: 16px; background: var(--chart-1); border-radius: 0 4px 4px 0; transition: background .15s; }
 .hbar:hover .hbar-bar { background: var(--brand-700); }
 .hbar-val { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 24px; }
+/* aviso de alcance por empresa */
+.scope-note { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; color: var(--text-2); }
+.scope-note.warn { background: var(--warn-bg); border-color: #f5dca6; color: #6b4200; }
+.scope-note .btn { margin-left: auto; }
+/* conmutador de vistas */
+.seg-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; }
+.seg-toggle a { padding: 8px 14px; font-size: 13px; font-weight: 600; color: var(--text-2); display: inline-flex; gap: 6px; align-items: center; text-decoration: none !important; }
+.seg-toggle a + a { border-left: 1px solid var(--border); }
+.seg-toggle a.on { background: var(--brand-50); color: var(--brand-800); }
+/* resumen de la ficha */
+.sum-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); margin-top: 20px; }
+.sum { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow-sm); }
+.sum .k { font-size: 12px; color: var(--muted); font-weight: 500; display: flex; gap: 6px; align-items: center; }
+.sum .v { font-size: 17px; font-weight: 700; margin-top: 4px; }
+.sum .d { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+.table.dense td, .table.dense th { padding: 8px 10px; font-size: 12.5px; white-space: nowrap; }
+.search-worker { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.search-worker .dl-rows { margin-top: 8px; }
+.search-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; font-weight: 600; }

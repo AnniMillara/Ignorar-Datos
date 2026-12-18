@@ -205,7 +205,7 @@
       }).join("") + "</tr></tfoot>";
     }
     var html = UI.pageHead({ crumbs: '<a href="#/inicio">Inicio</a> / <a href="#/reportes">Reportes</a> / ' + esc(r.title), title: r.title, sub: esc(r.desc) + (S.company() ? " · " + esc(S.company().razon_social) : ""),
-        actions: UI.btn("Imprimir", { icon: "printer", id: "btn-imprimir", attrs: ' onclick="window.print()"' }) }) +
+        actions: UI.btn("Imprimir", { icon: "printer", id: "btn-imprimir", attrs: ' onclick="window.print()"' }) }) + UI.scopeNotice() +
       '<section class="card" data-testid="reporte" data-reporte="' + r.id + '"><form class="toolbar" data-list-form="reporte" data-testid="filtros-reporte">' + fhtml +
         '<div class="toolbar-actions">' + UI.btn("Aplicar filtros", { type: "submit", icon: "search", id: "btn-buscar" }) +
         UI.btn("Exportar a Excel", { kind: "excel", icon: "sheet", id: "btn-exportar-excel", attrs: ' data-action="report-export"' }) + "</div></form>" +

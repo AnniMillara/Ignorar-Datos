@@ -33,6 +33,7 @@
     var rows = Q.scoped(db.all("liquidaciones")), all = !S.companyId(), canEdit = HR.can("remuneraciones", "editar"), p = nav().route.params;
     var filters = [];
     if (all) filters.push({ name: "empresa", label: "Empresa", wide: true, all: "Todas", options: S.companies().map(function (e) { return [e.id, e.nombre_fantasia]; }), test: function (l, v) { return l.empresa_id === v; } });
+    filters.push({ name: "trabajador", type: "hidden", label: "Trabajador", chip: function (v) { return Q.nombreId(v); }, test: function (l, v) { return l.trabajador_id === v; } });
     filters.push({ name: "periodo", label: "Periodo", all: "Todos", options: periodos().map(function (x) { return [x, U.period(x)]; }), test: function (l, v) { return l.periodo === v; } });
     filters.push({ name: "estado", label: "Estado", options: CAT.estadosLiquidacion, test: function (l, v) { return l.estado === v; } });
     var cols = [
@@ -181,10 +182,12 @@
     var l = id ? db.get("liquidaciones", id) : null, p = nav().route.params;
     if (id && (!l || !S.inScope(l.empresa_id))) return V.notFound();
     if (l && l.estado === "Pagada") return { html: UI.pageHead({ title: "Liquidación pagada" }) + '<div class="alert tone-warn">' + I("alert", "ico-sm") + '<span>Una liquidación pagada no se puede modificar. <a href="#/remuneraciones/' + id + '">Volver</a></span></div>', title: "Liquidación pagada" };
-    var conContrato = Q.scoped(db.all("trabajadores")).filter(function (t) { return Q.contratoActual(t.id); }).sort(function (a, b) { return (a.apellido_paterno + a.nombres).localeCompare(b.apellido_paterno + b.nombres, "es"); });
-    var pre = l ? l.trabajador_id : p.get("trabajador");
-    var k0 = pre ? Q.contratoActual(pre) : null;
-    var values = l ? U.clone(l) : { trabajador_id: k0 ? pre : "", periodo: U.currentPeriod(), sueldo_base: k0 ? k0.sueldo : null, horas_extra: 0, bonos: 0, otros_haberes: 0, otros_descuentos: 0, estado: "Pendiente" };
+    // Trabajadores con algún contrato en las empresas visibles (la liquidación toma el contrato vigente en el periodo elegido)
+    var ids = {}; Q.scoped(db.all("contratos")).forEach(function (c) { ids[c.trabajador_id] = 1; });
+    var conContrato = db.all("trabajadores").filter(function (t) { return ids[t.id]; }).sort(function (a, b) { return (a.apellido_paterno + a.nombres).localeCompare(b.apellido_paterno + b.nombres, "es"); });
+    var pre = l ? l.trabajador_id : p.get("trabajador"), per0 = p.get("periodo") || U.currentPeriod();
+    var k0 = pre && ids[pre] ? Q.contratoEnPeriodo(pre, per0) : null;
+    var values = l ? U.clone(l) : { trabajador_id: pre && ids[pre] ? pre : "", periodo: per0, sueldo_base: k0 ? k0.sueldo : null, horas_extra: 0, bonos: 0, otros_haberes: 0, otros_descuentos: 0, estado: "Pendiente" };
     var sections = [
       { title: "Trabajador y periodo", icon: "user", fields: [
         { name: "trabajador_id", label: "Trabajador", type: "select", required: true, span: 2, readonly: !!l,
@@ -201,7 +204,7 @@
       ] }
     ];
     var html = UI.pageHead({ crumbs: '<a href="#/inicio">Inicio</a> / <a href="#/remuneraciones">Remuneraciones</a> / ' + (l ? id + " / Editar" : "Nueva liquidación"), title: l ? "Editar liquidación " + id : "Nueva liquidación", sub: "La vista previa se actualiza mientras completas los datos." }) +
-      (!conContrato.length && !l ? '<div class="alert tone-warn">' + I("alert", "ico-sm") + "<span>No hay trabajadores con contrato vigente en el contexto seleccionado.</span></div>" :
+      (!conContrato.length && !l ? '<div class="alert tone-warn">' + I("alert", "ico-sm") + "<span>No hay trabajadores con contratos en las empresas visibles.</span></div>" :
         '<div class="grid g-2-1" style="align-items:start">' + UI.form({ id: "form-liquidacion", sections: sections, values: values, submitLabel: l ? "Guardar cambios" : "Registrar liquidación", cancelHref: l ? "#/remuneraciones/" + id : "#/remuneraciones" }) +
         '<div id="vista-previa" data-testid="vista-previa-liquidacion" style="position:sticky;top:84px"></div></div>');
     return {
@@ -209,19 +212,22 @@
       after: function (root) {
         var form = root.querySelector("#form-liquidacion"); if (!form) return;
         var selT = form.querySelector("#campo-trabajador_id"), prev = root.querySelector("#vista-previa");
+        function contratoDe(v) { return l ? db.get("contratos", l.contrato_id) : Q.contratoEnPeriodo(v.trabajador_id, v.periodo); }
         function draft() {
-          var v = UI.readForm(form), k = Q.contratoActual(v.trabajador_id) || (l && db.get("contratos", l.contrato_id));
-          return Object.assign({}, l || {}, v, { contrato_id: l ? l.contrato_id : k && k.id, empresa_id: k ? k.empresa_id : l && l.empresa_id });
+          var v = UI.readForm(form), k = contratoDe(v);
+          return Object.assign({}, l || {}, v, { contrato_id: k ? k.id : null, empresa_id: k ? k.empresa_id : l && l.empresa_id });
         }
         function render() {
           var d = draft();
           if (!d.trabajador_id) { prev.innerHTML = UI.card("Vista previa", UI.empty("Selecciona un trabajador para ver el cálculo.", "wallet")); return; }
-          var r = HR.calc(d);
-          prev.innerHTML = UI.card("Vista previa", UI.dlRows([["Total imponible", U.clp(r.total_imponible)], ["Gratificación", U.clp(r.gratificacion)], ["Total haberes", "<strong>" + U.clp(r.total_haberes) + "</strong>"],
+          if (!d.contrato_id) { prev.innerHTML = UI.card("Vista previa", '<div class="alert tone-warn" data-testid="sin-contrato-periodo">' + I("alert", "ico-sm") + "<span>El trabajador no tenía un contrato vigente en " + esc(U.period(d.periodo)) + ".</span></div>"); return; }
+          var r = HR.calc(d), kc = db.get("contratos", d.contrato_id);
+          prev.innerHTML = UI.card("Vista previa", '<div class="alert tone-info" style="margin-bottom:12px" data-testid="relacion-liquidacion">' + I("contract", "ico-sm") + "<span>Contrato <strong>" + kc.id + "</strong> (" + esc(kc.tipo) + ") · " + esc(Q.empresaNombre(kc.empresa_id)) + " · " + esc(U.period(d.periodo)) + "</span></div>" + UI.dlRows([["Total imponible", U.clp(r.total_imponible)], ["Gratificación", U.clp(r.gratificacion)], ["Total haberes", "<strong>" + U.clp(r.total_haberes) + "</strong>"],
             ["AFP (" + String(r.afp_tasa).replace(".", ",") + " %)", U.clp(r.afp)], ["Salud", U.clp(r.salud)], ["Cesantía", U.clp(r.cesantia)], ["Impuesto único", U.clp(r.impuesto)], ["Total descuentos", "<strong>" + U.clp(r.total_descuentos) + "</strong>"]]) +
             '<div class="pay-result" style="margin:16px -20px -20px"><span>Líquido</span><strong data-testid="vista-previa-liquido">' + U.clp(r.liquido) + "</strong></div>", { sub: AVISO });
         }
-        if (!l) selT.addEventListener("change", function () { var k = Q.contratoActual(selT.value); if (k) form.querySelector("#campo-sueldo_base").value = k.sueldo; render(); });
+        function syncSueldo() { var k = contratoDe(UI.readForm(form)); if (k) form.querySelector("#campo-sueldo_base").value = k.sueldo; render(); }
+        if (!l) { selT.addEventListener("change", syncSueldo); form.querySelector("#campo-periodo").addEventListener("change", syncSueldo); }
         form.addEventListener("input", render); form.addEventListener("change", render); render();
         form.addEventListener("submit", function (ev) {
           ev.preventDefault();
@@ -229,6 +235,7 @@
           if (l) { v.trabajador_id = l.trabajador_id; v.periodo = l.periodo; }
           if (!/^\d{4}-\d{2}$/.test(v.periodo || "")) err.periodo = "Indica un periodo válido.";
           else if (v.trabajador_id && existe(v.trabajador_id, v.periodo, l && l.id)) err.periodo = "Este trabajador ya tiene una liquidación para " + U.period(v.periodo) + ".";
+          else if (v.trabajador_id && !l && !Q.contratoEnPeriodo(v.trabajador_id, v.periodo)) err.periodo = "El trabajador no tenía un contrato vigente en " + U.period(v.periodo) + ".";
           ["horas_extra", "bonos", "otros_haberes", "otros_descuentos"].forEach(function (k) { if (v[k] == null) v[k] = 0; });
           UI.showErrors(form, err);
           if (Object.keys(err).length) return UI.toast("Revisa los campos marcados.", "error");
@@ -237,7 +244,7 @@
             HR.log({ entidad: "liquidacion", entidad_id: id, trabajador_id: l.trabajador_id, empresa_id: l.empresa_id, accion: "Liquidación modificada", detalle: id + " · " + U.period(l.periodo) });
             UI.toast("Liquidación actualizada."); nav().go("#/remuneraciones/" + id);
           } else {
-            var k = Q.contratoActual(v.trabajador_id);
+            var k = Q.contratoEnPeriodo(v.trabajador_id, v.periodo); // relación automática: trabajador + contrato + empresa del periodo
             v.contrato_id = k.id; v.empresa_id = k.empresa_id; v.fecha_pago = null;
             var n = db.insert("liquidaciones", v);
             HR.log({ entidad: "liquidacion", entidad_id: n.id, trabajador_id: n.trabajador_id, empresa_id: n.empresa_id, accion: "Liquidación registrada", detalle: n.id + " · " + U.period(n.periodo) });

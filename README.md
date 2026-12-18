@@ -50,10 +50,10 @@ python -m http.server 8000
 | Inicio | `#/inicio` | Indicadores y gráficos calculados con los datos: empresas, usuarios, trabajadores activos e inactivos, contratos vigentes, por vencer y vencidos, liquidaciones, evolución de la dotación, próximos términos, cumpleaños y actividad. |
 | Empresas | `#/empresas` | Alta, edición, activación o desactivación, búsqueda por RUT o razón social y filtros. La ficha muestra antecedentes, dotación, usuarios y contratos. |
 | Usuarios | `#/usuarios` | Alta y edición, cambio de rol, asignación de empresa, activar o desactivar. Roles: Administrador, Recursos Humanos, Remuneraciones, Supervisor y Consulta. |
-| Trabajadores | `#/trabajadores` | Ficha completa (personal, laboral, previsional y remuneracional) con pestañas de contratos, remuneraciones, historial y documentación. Cambio de estado laboral y asignación de empresa. |
-| Contratos | `#/contratos` | Contratos de un trabajador existente (la empresa se toma de su ficha). El estado se calcula: Vigente, Por vencer (≤ 30 días), Vencido o Finalizado. Permite finalizarlos con causal. |
+| Trabajadores | `#/trabajadores` | **Ficha única**: resumen (contrato vigente, última liquidación, saldo de vacaciones, antecedentes) y pestañas de datos personales, información laboral, contratos y anexos (actuales e históricos, de cualquier empresa), remuneraciones, vacaciones y permisos, historial y antecedentes. Botón *Exportar ficha completa* (Excel con una hoja por tema). Cambio de estado laboral y traspaso de empresa. |
+| Contratos | `#/contratos` | **Listado general de todas las empresas** en una sola pantalla, con filtros por empresa, trabajador, RUT, tipo, estado y fecha de vencimiento (próximos 30/60/90 días, este mes o rango de fechas). *Vista consolidada*: un registro por contrato con los datos del trabajador, la empresa, los anexos, las vacaciones y la última liquidación; se puede descargar como JSON. El estado se calcula: Vigente, Por vencer (≤ 30 días), Vencido o Finalizado. |
 | Anexos | `#/anexos` | Prórrogas, cambios de sueldo, jornada o cargo. Al quedar firmados, el cambio se aplica al contrato y a la ficha. |
-| Remuneraciones | `#/remuneraciones` | Liquidaciones por trabajador y periodo con haberes, descuentos y líquido; generación masiva del periodo; estados Pendiente → Generada → Pagada. |
+| Remuneraciones | `#/remuneraciones` | Liquidaciones por trabajador y periodo con haberes, descuentos y líquido; generación masiva del periodo; estados Pendiente → Generada → Pagada. Cada liquidación se asocia sola al contrato y la empresa vigentes **en ese periodo**. |
 | Reportes | `#/reportes` | Nueve informes con filtros, gráfico, tabla y Excel: dotación por empresa, activos e inactivos, por área, por cargo, tipos de contrato, contratos por estado y por fecha de término, remuneraciones por periodo y liquidaciones por estado. |
 | Configuración | `#/configuracion` | Respaldo e importación JSON, restaurar datos, generador de trabajadores ficticios y parámetros de cálculo (UF, UTM, IMM). |
 
@@ -64,10 +64,13 @@ Las reglas que mantienen los datos coherentes entre módulos:
 - **Trabajador:** se incorpora en una empresa activa y queda *En incorporación*.
 - **Contrato:** solo se crea para un trabajador existente. Al crearlo, el trabajador pasa a *Activo* y su ficha toma el cargo, el sueldo y la jornada del contrato.
 - **Contratos simultáneos:** un trabajador no puede tener dos contratos vigentes a la vez.
-- **Cambio de empresa:** exige finalizar antes el contrato vigente.
+- **Ficha ↔ contrato:** si cambias cargo, área, sueldo o jornada en la ficha de alguien con contrato vigente, se registra un anexo firmado y el contrato se actualiza. Si editas el contrato vigente (o firmas un anexo), la ficha se actualiza.
+- **Cambio de empresa (traspaso):** finaliza el contrato vigente con causal y fecha, mueve al trabajador a la nueva empresa y ofrece crear el nuevo contrato. Los contratos y liquidaciones anteriores conservan su empresa original.
+- **Vacaciones y permisos:** se registran en la ficha (vacaciones, permisos con o sin goce, licencias). El saldo es referencial: 1,25 días hábiles por mes trabajado menos las vacaciones aprobadas; no descuenta feriados.
 - **Término de contrato:** al finalizarlo se puede dejar al trabajador *Inactivo*.
-- **Liquidación:** se asocia al contrato vigente, con una sola liquidación por trabajador y periodo.
-- **Alcance por empresa:** los usuarios que no son administradores solo ven la información de su empresa. El administrador puede cambiar de empresa en el selector superior o ver todas juntas.
+- **Liquidación:** se asocia al contrato vigente en el periodo liquidado, con una sola liquidación por trabajador y periodo.
+- **Alcance por empresa:** al entrar se ven **todas las empresas**. Elegir una empresa en la barra superior es opcional; mientras haya una elegida, los listados y reportes muestran un aviso con el botón *Ver todas las empresas*. La ficha de un trabajador y la búsqueda global no dependen de esa elección. Los usuarios que no son administradores solo ven su empresa.
+- **Permisos:** los perfiles sin acceso a Remuneraciones (Supervisor) no reciben datos de liquidaciones en fichas, búsqueda, vista consolidada, JSON ni Excel.
 - **Historial:** cada acción queda registrada en la auditoría y aparece en el historial del trabajador y del contrato.
 
 ## Exportación a Excel
@@ -89,14 +92,19 @@ La plataforma **no** incluye automatizaciones. Para que un robot externo (por ej
 | Elemento | Atributos |
 |---|---|
 | Login | `login-usuario`, `login-clave`, `btn-ingresar`, `login-error` |
-| Selector de empresa | `selector-empresa`, `empresa-opcion-<ID>`, `seleccionar-empresa-<ID>` |
+| Selector de empresa | `selector-empresa`, `empresa-opcion-<ID>` |
 | Menú | `menu-inicio`, `menu-empresas`, `menu-trabajadores`, … `btn-cerrar-sesion` |
 | Listados | `buscar`, `filtro-<campo>`, `btn-buscar`, `btn-exportar-excel`, `tabla-<listado>`, `fila-<entidad>` (con `data-id`, `data-rut`, `data-estado`), `ordenar-<columna>`, `total-resultados` (`data-total`), `paginacion` (`data-pagina`, `data-paginas`), `pagina-anterior`, `pagina-siguiente`, `filas-por-pagina` |
 | Formularios | `campo-<nombre>` (también como `id`), `btn-guardar`, `btn-cancelar`, mensajes de error en `.error-msg` |
 | Fichas | `tab-<pestaña>`, `trabajador-estado`, `contrato-estado`, `liquidacion-estado` (con `data-estado`), `liquido-a-pagar` |
 | Diálogos y avisos | `modal`, `modal-confirmar`, `modal-cancelar`, `aviso` |
 | Configuración | `btn-exportar-json`, `input-importar-json`, `btn-restaurar-datos` |
+| Contratos consolidados | `vista-consolidada`, `datos-contratos` (JSON con todos los registros filtrados, `data-total`), `btn-exportar-json-consolidado`, filas con `data-trabajador-id`, `data-rut`, `data-empresa-id`, `data-termino` |
+| Ficha del trabajador | `resumen-ficha`, `panel-contrato-actual`, `tabla-anexos-trabajador`, `tabla-ausencias`, `vacaciones-saldo`, `btn-registrar-ausencia`, `btn-exportar-ficha` |
+| Búsqueda global | `resultado-trabajador` (`data-id`, `data-rut`), `fila-contrato-busqueda`, `ir-<pestaña>` |
+| Alcance | `aviso-alcance`, `btn-ver-todas-empresas` |
 
+- **Consulta consolidada para un robot:** `#/contratos?vista=consolidada&por_pagina=todos` entrega en una sola pantalla todos los contratos con sus datos asociados, también como JSON incrustado (`datos-contratos`). Se puede acotar con `empresa`, `trabajador`, `rut`, `tipo`, `estado`, `vence` (30, 60, 90, mes), `vence_desde` y `vence_hasta`.
 - **Accesibilidad:** cada campo tiene su `<label for>` y los encabezados de tabla usan `<th scope="col">`.
 
 ## Estructura
@@ -105,7 +113,7 @@ La plataforma **no** incluye automatizaciones. Para que un robot externo (por ej
 docs/
 ├── index.html            página única
 ├── css/app.css           diseño propio (sin frameworks)
-├── data/*.json           datos iniciales: 5 empresas, 8 usuarios, 50 trabajadores, 50 contratos, 15 anexos, 30 liquidaciones, 150 documentos
+├── data/*.json           datos iniciales: 5 empresas, 8 usuarios, 50 trabajadores, 50 contratos, 15 anexos, 30 liquidaciones, 32 ausencias, 150 documentos
 ├── js/core.js            datos, sesión, permisos, catálogos, consultas y cálculo de liquidaciones
 ├── js/ui.js              componentes: listados, formularios, modales, gráficos, Excel
 ├── js/app.js             rutas, menú, barra superior y arranque

@@ -71,6 +71,7 @@
   // Piezas pequeñas
   // =====================================================================
   var TONES = {
+    "Aprobada": "ok", "Solicitada": "warn", "Rechazada": "bad", "Anulada": "neutral",
     "Vigente": "ok", "Activo": "ok", "Activa": "ok", "Pagada": "ok", "Firmado": "ok", "Recibido": "ok",
     "Por vencer": "warn", "Vacaciones": "info", "Licencia médica": "warn", "Pendiente": "warn", "Pendiente de firma": "warn", "Generada": "info",
     "En incorporación": "violet", "Vencido": "bad", "Anulado": "neutral", "Finalizado": "neutral", "Inactivo": "neutral", "Inactiva": "neutral"
@@ -292,7 +293,9 @@
       var fn = typeof col.sort === "function" ? col.sort : function (r) { return r[col.key]; };
       rows.sort(function (a, b) { return (dir === "desc" ? -1 : 1) * cmp(fn(a), fn(b)); });
     }
-    var perPage = parseInt(p.get("por_pagina"), 10); if (PER_PAGE.indexOf(perPage) < 0) perPage = cfg.perPage || 10;
+    var ppRaw = p.get("por_pagina") || String(cfg.perPage || 10), showAll = ppRaw === "todos";
+    var perPage = showAll ? Math.max(rows.length, 1) : parseInt(ppRaw, 10);
+    if (!showAll && PER_PAGE.indexOf(perPage) < 0) perPage = 10;
     var total = rows.length, pages = Math.max(1, Math.ceil(total / perPage));
     var page = Math.min(Math.max(parseInt(p.get("pagina"), 10) || 1, 1), pages);
     var start = (page - 1) * perPage, slice = rows.slice(start, start + perPage);
@@ -300,13 +303,21 @@
 
     var id = cfg.id;
     var filtersHtml = (cfg.filters || []).map(function (f) {
-      return '<div class="field' + (f.wide ? " w-lg" : "") + '"><label for="filtro-' + f.name + '">' + esc(f.label) + '</label><select class="select js-auto" id="filtro-' + f.name + '" name="' + f.name + '" data-testid="filtro-' + f.name + '">' +
-        UI.options(f.options, p.get(f.name), f.all || "Todos") + "</select></div>";
+      var v = p.get(f.name) || "";
+      if (f.type === "hidden") return v ? '<input type="hidden" name="' + f.name + '" value="' + esc(v) + '" data-testid="filtro-' + f.name + '">' : "";
+      var lbl = '<label for="filtro-' + f.name + '">' + esc(f.label) + "</label>";
+      if (f.type === "text") return '<div class="field"><' + lbl.slice(1) + '<input class="input" type="text" id="filtro-' + f.name + '" name="' + f.name + '" value="' + esc(v) + '" placeholder="' + esc(f.placeholder || "") + '" data-testid="filtro-' + f.name + '" autocomplete="off"></div>';
+      if (f.type === "date") return '<div class="field"><' + lbl.slice(1) + '<input class="input js-auto" type="date" id="filtro-' + f.name + '" name="' + f.name + '" value="' + esc(v) + '" data-testid="filtro-' + f.name + '"></div>';
+      return '<div class="field' + (f.wide ? " w-lg" : "") + '">' + lbl + '<select class="select js-auto" id="filtro-' + f.name + '" name="' + f.name + '" data-testid="filtro-' + f.name + '">' +
+        UI.options(f.options, v, f.all || "Todos") + "</select></div>";
     }).join("");
     var active = (cfg.filters || []).filter(function (f) { return p.get(f.name); });
     var chips = active.map(function (f) {
-      var label = (f.options.filter(function (o) { return String(Array.isArray(o) ? o[0] : o) === p.get(f.name); })[0]);
-      label = Array.isArray(label) ? label[1] : label || p.get(f.name);
+      var label;
+      if (f.chip) label = f.chip(p.get(f.name));
+      else if (f.type === "date") label = U.date(p.get(f.name));
+      else if (f.options) { label = (f.options.filter(function (o) { return String(Array.isArray(o) ? o[0] : o) === p.get(f.name); })[0]); label = Array.isArray(label) ? label[1] : label; }
+      label = label || p.get(f.name);
       var ch = {}; ch[f.name] = null; ch.pagina = null;
       return '<span class="filter-chip" data-testid="filtro-activo">' + esc(f.label) + ": " + esc(label) + '<a href="' + nav.hrefWith(ch) + '" aria-label="Quitar filtro ' + esc(f.label) + '">' + I("x", "ico-xs") + "</a></span>";
     }).join("");
@@ -334,7 +345,8 @@
     var next = page < pages ? '<a class="pg" href="' + nav.hrefWith({ pagina: page + 1 }) + '" id="pagina-siguiente" data-testid="pagina-siguiente" aria-label="Página siguiente">' + I("chev-r", "ico-sm") + "</a>"
       : '<span class="pg off" id="pagina-siguiente" data-testid="pagina-siguiente" aria-disabled="true">' + I("chev-r", "ico-sm") + "</span>";
 
-    return '<section class="card" data-testid="listado-' + id + '">' +
+    var json = cfg.dataJson ? '<script type="application/json" id="datos-' + id + '" data-testid="datos-' + id + '" data-total="' + total + '">' + JSON.stringify(rows.map(cfg.dataJson)).replace(/</g, "\\u003c") + "</script>" : "";
+    return UI.scopeNotice() + '<section class="card" data-testid="listado-' + id + '">' + json +
       '<form class="toolbar" data-list-form="' + id + '" role="search" data-testid="filtros-' + id + '">' +
         '<input type="hidden" name="orden" value="' + esc(p.get("orden") || "") + '"><input type="hidden" name="dir" value="' + esc(p.get("dir") || "") + '"><input type="hidden" name="por_pagina" value="' + esc(p.get("por_pagina") || "") + '">' +
         '<div class="field search"><label for="buscar" class="sr-only">Buscar</label>' + I("search", "ico-sm") +
@@ -349,8 +361,16 @@
         : '<div data-testid="sin-resultados">' + UI.empty(cfg.empty || "No hay registros que coincidan con la búsqueda.", "search") + "</div>") +
       '<div class="pager" id="paginacion" data-testid="paginacion" data-pagina="' + page + '" data-paginas="' + pages + '" data-total="' + total + '">' +
         '<div class="row"><span data-testid="paginacion-info">Mostrando ' + (total ? start + 1 : 0) + "–" + Math.min(start + perPage, total) + " de " + total + "</span>" +
-        '<label class="row" style="gap:6px"><span>Filas</span><select class="select sm js-per-page" id="filas-por-pagina" data-testid="filas-por-pagina" aria-label="Filas por página">' + UI.options(PER_PAGE, perPage) + "</select></label></div>" +
+        '<label class="row" style="gap:6px"><span>Filas</span><select class="select sm js-per-page" id="filas-por-pagina" data-testid="filas-por-pagina" aria-label="Filas por página">' + UI.options(PER_PAGE.concat([["todos", "Todas"]]), showAll ? "todos" : perPage) + "</select></label></div>" +
         '<nav aria-label="Paginación">' + prev + pagesHtml + next + "</nav></div></section>";
+  };
+  // Aviso visible cuando la empresa elegida en la barra superior acota lo que se muestra
+  UI.scopeNotice = function () {
+    var S = HR.session, co = S.company();
+    if (!co) return "";
+    if (!S.canSeeAll()) return '<div class="scope-note" data-testid="aviso-alcance" data-empresa="' + co.id + '">' + I("building", "ico-sm") + "<span>Información de <strong>" + esc(co.razon_social) + "</strong> (la empresa asociada a tu usuario).</span></div>";
+    return '<div class="scope-note warn" data-testid="aviso-alcance" data-empresa="' + co.id + '">' + I("info", "ico-sm") + "<span>Mostrando solo <strong>" + esc(co.razon_social) + "</strong>, según la empresa elegida en la barra superior.</span>" +
+      '<button type="button" class="btn btn-sm btn-secondary" data-action="set-company" data-id="todas" data-keep="1" id="btn-ver-todas-empresas" data-testid="btn-ver-todas-empresas">' + I("layers", "ico-sm") + "<span>Ver todas las empresas</span></button></div>";
   };
   function clearAll(cfg) {
     var ch = { q: null, pagina: null };
@@ -363,8 +383,26 @@
   // =====================================================================
   // cols: [{label, get(row), type: 'text'|'date'|'money'|'int'|'number', width}]
   UI.exportExcel = function (fileBase, sheetName, cols, rows, info) {
+    return UI.exportWorkbook(fileBase, [{ name: sheetName, cols: cols, rows: rows }], info, sheetName);
+  };
+  // Libro con varias hojas: sheets [{name, cols, rows}]
+  UI.exportWorkbook = function (fileBase, sheets, info, title) {
     if (!window.XLSX) { UI.toast("No se pudo cargar la librería de Excel (SheetJS).", "error"); return; }
-    var X = window.XLSX;
+    var X = window.XLSX, wb = X.utils.book_new(), total = 0;
+    sheets.forEach(function (s) { X.utils.book_append_sheet(wb, buildSheet(X, s.cols, s.rows), s.name.slice(0, 31)); total += s.rows.length; });
+    var u = HR.session.user(), co = HR.session.company();
+    var meta = [["Plataforma", "Nexo RR. HH. (simulación, datos ficticios)"], ["Reporte", title || sheets[0].name], ["Generado", U.now()],
+      ["Usuario", u ? u.nombre + " (" + u.rol + ")" : ""], ["Empresa", co ? co.razon_social : "Todas las empresas"], ["Registros", sheets.length > 1 ? sheets.map(function (s) { return s.name + ": " + s.rows.length; }).join(" · ") : total]];
+    (info || []).forEach(function (i) { meta.push(i); });
+    var wsInfo = X.utils.aoa_to_sheet(meta);
+    wsInfo["!cols"] = [{ wch: 16 }, { wch: 70 }];
+    X.utils.book_append_sheet(wb, wsInfo, "Información");
+    var file = fileBase + "_" + U.stamp() + ".xlsx";
+    X.writeFile(wb, file, { compression: true });
+    UI.toast("Archivo «" + file + "» descargado.");
+    return file;
+  };
+  function buildSheet(X, cols, rows) {
     var aoa = [cols.map(function (c) { return c.label; })];
     rows.forEach(function (r) {
       aoa.push(cols.map(function (c) {
@@ -385,19 +423,11 @@
     });
     ws["!cols"] = cols.map(function (c) { return { wch: c.width || Math.max(12, c.label.length + 2) }; });
     ws["!autofilter"] = { ref: X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(rows.length, 1), c: cols.length - 1 } }) };
-    var wb = X.utils.book_new();
-    X.utils.book_append_sheet(wb, ws, sheetName.slice(0, 31));
-    var u = HR.session.user(), co = HR.session.company();
-    var meta = [["Plataforma", "Nexo RR. HH. (simulación, datos ficticios)"], ["Reporte", sheetName], ["Generado", U.now()],
-      ["Usuario", u ? u.nombre + " (" + u.rol + ")" : ""], ["Empresa", co ? co.razon_social : "Todas las empresas"], ["Registros", rows.length]];
-    (info || []).forEach(function (i) { meta.push(i); });
-    var wsInfo = X.utils.aoa_to_sheet(meta);
-    wsInfo["!cols"] = [{ wch: 16 }, { wch: 70 }];
-    X.utils.book_append_sheet(wb, wsInfo, "Información");
-    var file = fileBase + "_" + U.stamp() + ".xlsx";
-    X.writeFile(wb, file, { compression: true });
-    UI.toast("Archivo «" + file + "» descargado.");
-    return file;
+    return ws;
+  }
+  // Columnas de exportación a partir de una lista de campos [clave, etiqueta, tipo]
+  UI.colsFromFields = function (fields) {
+    return fields.map(function (f) { return { label: f[1], type: f[2] || "text", width: Math.max(12, f[1].length + 2), get: function (r) { return r[f[0]]; } }; });
   };
   UI.exportList = function (id) {
     var l = UI._lists[id]; if (!l) return;
